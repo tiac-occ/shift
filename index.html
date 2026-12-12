@@ -84,6 +84,67 @@
       }
     }
 
+    /* ======================================================= */
+    /* ❄️ 聖誕下雪與 3 種彩蛋特效 CSS (雙層無停頓版) */
+    /* ======================================================= */
+    .snow-wrapper {
+      position: absolute;
+      top: -80px;
+      will-change: transform;
+      animation-name: fallDown;
+      animation-timing-function: linear;
+      animation-fill-mode: backwards;
+    }
+
+    .snow-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      animation-name: swaySide;
+      animation-timing-function: ease-in-out;
+      animation-iteration-count: infinite;
+      animation-direction: alternate;
+    }
+
+    .snow-dot {
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(220, 238, 255, 0.65) 45%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      box-shadow: 0 0 4px rgba(150, 195, 235, 0.35);
+      filter: blur(0.6px);
+    }
+
+    .snow-flake svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 2.5px rgba(90, 130, 175, 0.55));
+    }
+
+    .easter-egg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 2px 3.5px rgba(40, 50, 65, 0.25));
+    }
+
+    @keyframes fallDown {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(calc(100vh + 160px)); }
+    }
+
+    @keyframes swaySide {
+      0% { transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--rot) * -1)); }
+      100% { transform: translateX(var(--sway)) rotate(var(--rot)); }
+    }
+
     /* --- 2. 公事包與標題的精準置中網格 (水平與垂直完美對齊) --- */
     .calendar-section-header {
       display: grid;
@@ -615,6 +676,10 @@
     #sidebar-header #user-info {
       font-weight: bold;
       word-break: break-all;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     #sidebar-nav {
@@ -960,10 +1025,11 @@
     }
 
     .assignment .position {
-      font-size: 0.85em;
+      font-size: 0.9em;
+      font-weight: bold;
       color: #555;
-      white-space: pre-line;
-      line-height: 1.2;
+      white-space: nowrap;
+      line-height: 1.3;
       margin-bottom: 4px;
       flex-grow: 1;
       display: flex;
@@ -2316,6 +2382,151 @@
     // 🌸 櫻吹雪特效暫時關閉，保留至明年櫻花季再開啟（取消下面這行的註解即可）
     // window.addEventListener('DOMContentLoaded', initSakura);
 
+    // ❄️ 聖誕下雪與 3 種彩蛋特效 (雙層無停頓版)
+    const SNOWFLAKE_SVG = `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <line x1="50" y1="6" x2="50" y2="94"/>
+          <line x1="11.9" y1="28" x2="88.1" y2="72"/>
+          <line x1="11.9" y1="72" x2="88.1" y2="28"/>
+          <polyline points="38,16 50,27 62,16"/>
+          <polyline points="42,31 50,38 58,31"/>
+          <polyline points="38,84 50,73 62,84"/>
+          <polyline points="42,69 50,62 58,69"/>
+          <polyline points="16,42 29,38 26,25"/>
+          <polyline points="84,58 71,62 74,75"/>
+          <polyline points="26,75 29,62 16,58"/>
+          <polyline points="74,25 71,38 84,42"/>
+          <circle cx="50" cy="50" r="5" fill="#ffffff"/>
+        </g>
+      </svg>
+    `;
+
+    const EASTER_EGGS = [
+      {
+        name: '拐杖糖',
+        svg: `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M58 88 L58 34 C58 17, 30 17, 30 34 L30 44" stroke="#ffffff" stroke-width="15" stroke-linecap="round" fill="none"/>
+            <path d="M58 88 L58 34 C58 17, 30 17, 30 34 L30 44" stroke="#d9383a" stroke-width="15" stroke-linecap="butt" stroke-dasharray="9 9" fill="none"/>
+            <path d="M54 84 L54 34 C54 22, 34 22, 34 34 L34 41" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+          </svg>
+        `
+      },
+      {
+        name: '聖誕帽',
+        svg: `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 74 C20 34, 46 16, 76 26 C65 39, 68 56, 82 74 Z" fill="#d93848"/>
+            <path d="M74 26 C84 28, 89 35, 86 43" stroke="#d93848" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <circle cx="86" cy="46" r="9.5" fill="#ffffff"/>
+            <rect x="11" y="68" width="76" height="17" rx="8.5" fill="#ffffff"/>
+            <path d="M22 76 Q34 72 46 76 Q58 80 76 75" stroke="#edf2f7" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          </svg>
+        `
+      },
+      {
+        name: '薑餅人',
+        svg: `
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="24" r="16.5" fill="#c0743b"/>
+            <path d="M21 44 C14 44, 14 56, 22 56 L36 55 L34 72 L27 86 C24 92, 33 96, 37 90 L47 75 L53 75 L63 90 C67 96, 76 92, 73 86 L66 72 L64 55 L78 56 C86 56, 86 44, 79 44 L62 42 L38 42 Z" fill="#c0743b"/>
+            <circle cx="44" cy="21" r="2.4" fill="#ffffff"/>
+            <circle cx="56" cy="21" r="2.4" fill="#ffffff"/>
+            <path d="M43 29 Q50 35 57 29" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+            <path d="M24 46 Q27 50 24 54" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M76 46 Q73 50 76 54" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M31 82 Q35 84 38 81" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <path d="M62 81 Q65 84 69 82" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <circle cx="50" cy="50" r="3.8" fill="#d93848"/>
+            <circle cx="50" cy="61" r="3.8" fill="#ffffff"/>
+          </svg>
+        `
+      }
+    ];
+
+    function createSnowParticle(type, size, opacity, fallDuration, delay, isOneShot, innerHtml = '') {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'snow-wrapper';
+
+      const startLeft = Math.random() * 94 + 3;
+      wrapper.style.left = `${startLeft}vw`;
+      wrapper.style.width = `${size}px`;
+      wrapper.style.height = `${size}px`;
+      wrapper.style.opacity = opacity;
+      wrapper.style.animationDuration = `${fallDuration}s`;
+      wrapper.style.animationDelay = `${delay}s`;
+      wrapper.style.animationIterationCount = isOneShot ? '1' : 'infinite';
+      if (isOneShot) {
+        wrapper.style.animationFillMode = 'forwards';
+      }
+
+      const inner = document.createElement('div');
+      inner.className = `snow-inner ${type}`;
+      if (innerHtml) {
+        inner.innerHTML = innerHtml;
+      }
+
+      const swayDistance = Math.round(Math.random() * 24 + 14);
+      const swayDuration = (Math.random() * 2.4 + 2.8).toFixed(2);
+      const rotAngle = type === 'snow-dot' ? 0 : Math.round(Math.random() * 18 + 10);
+
+      inner.style.setProperty('--sway', `${swayDistance}px`);
+      inner.style.setProperty('--rot', `${rotAngle}deg`);
+      inner.style.animationDuration = `${swayDuration}s`;
+      inner.style.animationDelay = `${(Math.random() * -3).toFixed(2)}s`;
+
+      wrapper.appendChild(inner);
+
+      if (isOneShot) {
+        wrapper.addEventListener('animationend', () => wrapper.remove());
+      }
+
+      return wrapper;
+    }
+
+    function spawnSingleSurprise() {
+      const container = document.getElementById('sakura-container');
+      if (!container) return;
+
+      const idx = Math.floor(Math.random() * EASTER_EGGS.length);
+      const egg = EASTER_EGGS[idx];
+      const size = Math.round(Math.random() * 8 + 26);
+      const duration = (Math.random() * 4 + 12).toFixed(2);
+
+      const el = createSnowParticle('easter-egg', size, 0.96, duration, 0, true, egg.svg);
+      container.appendChild(el);
+    }
+
+    function scheduleNextSurprise() {
+      const nextInterval = (Math.random() * 8 + 12) * 1000;
+      setTimeout(() => {
+        spawnSingleSurprise();
+        scheduleNextSurprise();
+      }, nextInterval);
+    }
+
+    function initSnow() {
+      const container = document.getElementById('sakura-container');
+      if (!container) return;
+
+      const snowCount = 10;
+      for (let i = 0; i < snowCount; i++) {
+        const isFlake = i < 3;
+        const type = isFlake ? 'snow-flake' : 'snow-dot';
+        const size = isFlake ? Math.round(Math.random() * 10 + 18) : (Math.random() * 3 + 3).toFixed(1);
+        const opacity = isFlake ? (Math.random() * 0.25 + 0.65).toFixed(2) : (Math.random() * 0.3 + 0.35).toFixed(2);
+        const duration = ((Math.random() * 8 + 7) * 1.5).toFixed(2);
+        const delay = (Math.random() * 10).toFixed(2);
+
+        const particle = createSnowParticle(type, size, opacity, duration, delay, false, isFlake ? SNOWFLAKE_SVG : '');
+        container.appendChild(particle);
+      }
+
+      scheduleNextSurprise();
+    }
+
+    window.addEventListener('DOMContentLoaded', initSnow);
 
 
     window.toggleStats = function () {
@@ -2413,6 +2624,9 @@
       const hiddenStaff = ["健凱"];
 
       function getDisplayName(firstName) { return staffNameMap[firstName] || firstName; }
+      // 😊 左側選單最上方問候語 + 極簡笑臉 (兩點眼睛 + 弧形微笑)
+      const smileIconSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color: var(--starlux-gold-light);"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1.3" fill="currentColor" stroke="none"/><path d="M8.5 14.2 Q12 17.8 15.5 14.2"/></svg>`;
+      DOMElements.userInfo.innerHTML = `<span>${getDisplayName(state.loggedInUserName)}你好!</span>${smileIconSvg}`;
       const customNameSortOrder = ['明榮', '玉林', '玉茹', '章育', '琦祥', '義東', '文華', '政偉', '政昆', '偉揚', '彥平', '建昌', '保吉', '聲明', '志祥', '懋荃', '家鋐', '佳玲', '仲喬', '子翔', '映蓉', '敬舜', '天豪', '祈雯', '佑丞', '宥柔', '品妍', '伊筠', '映笛', '家琪', '昕珆', '詳崴', '凱程', '如蘭', '定國', '俊揚', '泉延', '曜華', '品蓉', '嘉珣', '晴涵', '瑀芯', '心慈', '李昇', '欣伶', '沛容', '處長', '副座', '科長', '人鋒', '怡君', '芃安', '璽元', '翌安', '暐喬', '莉詩', '宜霖', '貞瑜', '微儀', '宗勳'];
       // OJT 快取（用於個人行事曆判斷）
       const ojtCache = {};
@@ -2827,9 +3041,13 @@
             const isTrainee = pos.label.includes('見習');
             const traineeClass = isTrainee ? 'trainee-shift' : '';
 
+            const singleLinePosition = pos.label
+              .replace(/^(T[12])\n/, '$1 ')
+              .replace(/\n/g, '');
+
             const assignmentHTML = `
             <div class="assignment ${shiftClass} ${traineeClass}">
-              <div class="position">${pos.label}</div>
+              <div class="position">${singleLinePosition}</div>
               <div class="name">${getDisplayName(name) || '–'}</div>
             </div>`;
 
