@@ -997,8 +997,8 @@
     .assignment-row-title {
       font-weight: bold;
       color: #795548;
-      margin-bottom: 8px;
-      font-size: 0.9em;
+      margin-bottom: 10px;
+      font-size: 1.15em;
     }
 
     .assignment-grid {
@@ -2345,10 +2345,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
 
-  <!-- 移除舊版重複且包含無效CSS的JavaScript區塊；保留後續完整工作腳本 -->
-  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
-
+  
   <script>
     function initSakura() {
       const container = document.getElementById('sakura-container');
@@ -2618,7 +2615,7 @@
 '1p-r31sG8EkrwvzEWCj-MlLjEqR6GHcVvx_jScpdBIPI', '2026-8': 
 '1HEzJOhtACpp--pPKA7WQs1nbJDkfm4Z7i4YGbL26I84', '2026-9': '1giTDJbwJ92ejMxF1imiiWct6C5zv8FxMrQSJXHZHiEk', '2026-10': 
 '1w2ly4-HVJepGngObNxbdXplWAi2-q9QmutnhZM_1TXk', '2026-11': '1XtaMMmKd80LCBHsWZW-q16gX0rQzy3HNgxCf-KzkGEg', '2026-12': '1Tn658UsCaWlGA2LjvO5wg4Dx0dnd4uQTXZUdSFlwsbo', '2027-3': '112AfH5smaEwc7Q3aEVLnD_iuKYCHbTJZJqYPE4Ljpdo', '2027-2': '1DgfAsfpReNa3rPJblTsH7H0tp6BHlZWal-6vAUuNuuw', '2027-1': '17UQXepuVaibNWz_iiRtco_IpQzYvpY4FFDPWeT5et9I'};
-      const staffNameMap = { "宗勳": "謝宗勳", "處長": "陳慶隆 處長", "副座": "黃時彥 副座", "科長": "簡其正 科長", "玉茹": "林玉茹", "玉林": "范玉林", "明榮": "彭明榮", "章育": "戴章育", "義東": "馮義東", "琦祥": "蔡琦祥", "建昌": "劉建昌", "保吉": "賴保吉", "文華": "胡文華", "聲明": "余聲明", "政偉": "許政偉", "政昆": "許政昆", "彥平": "戴彥平", "志祥": "李志祥", "子翔": "陳子翔", "祈雯": "陳祈雯", "宥柔": "沈宥柔", "映蓉": "陳映蓉", "敬舜": "黃敬舜", "仲喬": "虞仲喬", "佑丞": "簡佑丞", "凱程": "詹凱程", "昕珆": "游昕珆", "品妍": "湯品妍", "詳崴": "林詳崴", "家琪": "陳家琪", "家鋐": "趙家鋐", "伊筠": "湯伊筠", "映笛": "黃映笛", "懋荃": "洪懋荃", "偉揚": "徐偉揚", "佳玲": "謝佳玲", "天豪": "許天豪", "怡君": "林怡君", "貞瑜": "陳貞瑜", "璽元": "陳璽元", "翌安": "彭翌安", "暐喬": "林暐喬", "莉詩": "許莉詩", "宜霖": "蔡宜霖", "芃安": "馬芃安", "定國": "周定國", "人鋒": "王人鋒", "俊揚": "黃俊揚", "泉延": "林泉延", "曜華": "游曜華", "品蓉": "陳品蓉", "嘉珣": "張嘉珣", "如蘭": "李如蘭", "晴涵": "張晴涵", "瑀芯": "張瑀芯", "微儀": "陳微儀", "心慈": "徐心慈", "李昇": "李昇", "欣伶": "俞欣伶", "沛容": "李沛容", "琳瑋": "廖琳瑋", "T1公務帳號": "T1公務帳號", "T2公務帳號": "T2公務帳號" };
+      const staffNameMap = { "宗勳": "謝宗勳", "處長": "陳慶隆", "副座": "黃時彥", "科長": "簡其正", "玉茹": "林玉茹", "玉林": "范玉林", "明榮": "彭明榮", "章育": "戴章育", "義東": "馮義東", "琦祥": "蔡琦祥", "建昌": "劉建昌", "保吉": "賴保吉", "文華": "胡文華", "聲明": "余聲明", "政偉": "許政偉", "政昆": "許政昆", "彥平": "戴彥平", "志祥": "李志祥", "子翔": "陳子翔", "祈雯": "陳祈雯", "宥柔": "沈宥柔", "映蓉": "陳映蓉", "敬舜": "黃敬舜", "仲喬": "虞仲喬", "佑丞": "簡佑丞", "凱程": "詹凱程", "昕珆": "游昕珆", "品妍": "湯品妍", "詳崴": "林詳崴", "家琪": "陳家琪", "家鋐": "趙家鋐", "伊筠": "湯伊筠", "映笛": "黃映笛", "懋荃": "洪懋荃", "偉揚": "徐偉揚", "佳玲": "謝佳玲", "天豪": "許天豪", "怡君": "林怡君", "貞瑜": "陳貞瑜", "璽元": "陳璽元", "翌安": "彭翌安", "暐喬": "林暐喬", "莉詩": "許莉詩", "宜霖": "蔡宜霖", "芃安": "馬芃安", "定國": "周定國", "人鋒": "王人鋒", "俊揚": "黃俊揚", "泉延": "林泉延", "曜華": "游曜華", "品蓉": "陳品蓉", "嘉珣": "張嘉珣", "如蘭": "李如蘭", "晴涵": "張晴涵", "瑀芯": "張瑀芯", "微儀": "陳微儀", "心慈": "徐心慈", "李昇": "李昇", "欣伶": "俞欣伶", "沛容": "李沛容", "琳瑋": "廖琳瑋", "T1公務帳號": "T1公務帳號", "T2公務帳號": "T2公務帳號" };
 
       // ★ 已全面開放：清空隱藏人員名單
       const hiddenStaff = ["健凱"];
@@ -2638,8 +2635,7 @@
         if (!spreadsheetId) return null;
         try {
           const url = `${googleSheetWebAppUrl}?action=getOjtData&spreadsheetId=${spreadsheetId}&month=${month}`;
-          const res = await fetch(url);
-        const data = await res.json();
+          const data = await safeFetch(url);
           if (data.error) return null;
           
           // 轉換為 ojtData 格式
@@ -2882,7 +2878,7 @@
           const requestUrl = `${googleSheetWebAppUrl}?spreadsheetId=${spreadsheetId}&sheetName=${encodeURIComponent(sheetName)}`;
 
           // ⚡ 效能優化：班表與 OJT 同時發送請求（並行），不再串行等待
-          const schedulePromise = fetch(requestUrl).then(res => res.json());
+          const schedulePromise = safeFetch(requestUrl);
           const ojtPromise = (month >= 6) ? fetchOjtFromSheet(year, month) : Promise.resolve(null);
 
           // 班表資料一到就立刻渲染畫面，不等 OJT
@@ -2929,8 +2925,7 @@
       async function silentRefresh(fileKey, spreadsheetId, sheetName, year, month) {
         try {
           const requestUrl = `${googleSheetWebAppUrl}?spreadsheetId=${spreadsheetId}&sheetName=${encodeURIComponent(sheetName)}`;
-          const response = await fetch(requestUrl);
-          const data = await response.json();
+          const data = await safeFetch(requestUrl);
           if (!data.error && data.schedule && data.names) {
             state.cachedData[fileKey] = data;
             saveToLocalStorage(fileKey, data);
@@ -3026,10 +3021,19 @@
 
           // 將 html 拆分為正式席位 (html) 與 見習席位 (traineeHtml)
           const groups = {
-            group1: { title: '主任 (日) & T2 (日)', html: '', traineeHtml: '', hasMe: false },
-            group2: { title: '主任 (夜) & T2 (夜)', html: '', traineeHtml: '', hasMe: false },
-            group3: { title: 'T1 (日)', html: '', traineeHtml: '', hasMe: false },
-            group4: { title: 'T1 (夜)', html: '', traineeHtml: '', hasMe: false }
+            group1: { title: 'T2 日班', html: '', traineeHtml: '', hasMe: false },
+            group2: { title: 'T2 夜班', html: '', traineeHtml: '', hasMe: false },
+            group3: { title: 'T1 日班', html: '', traineeHtml: '', hasMe: false },
+            group4: { title: 'T1 夜班', html: '', traineeHtml: '', hasMe: false }
+          };
+
+          // 每日值班卡片專用：席位全名對照表
+          const dailyRoleNameMap = {
+            '作業': '作業督導',
+            '航廈': '航廈督導',
+            '通聯': '通聯管理',
+            '設備': '安全設備',
+            '營運': '營運管理'
           };
 
           conf.positions.forEach((pos, i) => {
@@ -3041,13 +3045,17 @@
             const isTrainee = pos.label.includes('見習');
             const traineeClass = isTrainee ? 'trainee-shift' : '';
 
-            const singleLinePosition = pos.label
-              .replace(/^(T[12])\n/, '$1 ')
-              .replace(/\n/g, '');
+            // 去掉換行、T1/T2 與 (日)/(夜)，再轉換為指定全名
+            const cleanRole = pos.label
+              .replace(/\n/g, '')
+              .replace(/^T[12]/, '')
+              .replace(/\([日夜]\)$/, '')
+              .trim();
+            const displayPosition = dailyRoleNameMap[cleanRole] || cleanRole;
 
             const assignmentHTML = `
             <div class="assignment ${shiftClass} ${traineeClass}">
-              <div class="position">${singleLinePosition}</div>
+              <div class="position">${displayPosition}</div>
               <div class="name">${getDisplayName(name) || '–'}</div>
             </div>`;
 
@@ -3390,7 +3398,7 @@
         const resultsContainer = DOMElements.successorList; resultsContainer.textContent = '查詢中...';
         const year = state.currentDate.getFullYear(); const month = state.currentDate.getMonth() + 1; const fileKey = `${year}-${month}`; const spreadsheetId = SPREADSHEET_IDS[fileKey]; const date = DOMElements.successorDate.value; const role = DOMElements.successorRole.value;
         if (!spreadsheetId) { resultsContainer.textContent = '錯誤：找不到該月份的檔案設定。'; return; }
-        try { const requestUrl = `${googleSheetWebAppUrl}?action=getSuccessors&spreadsheetId=${spreadsheetId}&year=${year}&month=${month}&date=${date}&role=${encodeURIComponent(role)}`; const response = await fetch(requestUrl); const data = await response.json(); if (data.error) { throw new Error(data.message); } if (data.successors && data.successors.length > 0) { resultsContainer.textContent = data.successors.join('、'); } else { resultsContainer.textContent = '(無可用人選)'; } } catch (error) { resultsContainer.textContent = '查詢失敗：' + error.message; }
+        try { const requestUrl = `${googleSheetWebAppUrl}?action=getSuccessors&spreadsheetId=${spreadsheetId}&year=${year}&month=${month}&date=${date}&role=${encodeURIComponent(role)}`; const data = await safeFetch(requestUrl); if (data.error) { throw new Error(data.message); } if (data.successors && data.successors.length > 0) { resultsContainer.textContent = data.successors.join('、'); } else { resultsContainer.textContent = '(無可用人選)'; } } catch (error) { resultsContainer.textContent = '查詢失敗：' + error.message; }
       }
 
       DOMElements.sidebarNav.addEventListener('click', e => {
