@@ -1,6 +1,6 @@
 // sw.js
-// 步驟 1: 版本號升級！ (從 v16.8 改為 v16.88 以強制更新)
-const CACHE_NAME = 'shift-platform-cache-v16.88'; 
+// 步驟 1: 版本號升級！ (從 v16.88 改為 v16.888 以強制更新)
+const CACHE_NAME = 'shift-platform-cache-v16.888'; 
 const urlsToCache = [
   './',
   './index.html',
