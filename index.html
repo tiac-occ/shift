@@ -1008,10 +1008,13 @@
     }
 
     .assignment {
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 13px 12px;
+      min-height: 76px;
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
+      justify-content: center;  /* 兩行文字垂直置中 */
+      gap: 6px;                 /* 席位與姓名之間的間距 */
       height: 100%;
       box-sizing: border-box;
     }
@@ -1025,24 +1028,20 @@
     }
 
     .assignment .position {
-      font-size: 0.9em;
-      font-weight: bold;
+      font-size: 0.85em;
+      font-weight: normal;      /* 取消粗體 */
       color: #555;
       white-space: nowrap;
-      line-height: 1.3;
-      margin-bottom: 4px;
-      flex-grow: 1;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
+      line-height: 1.25;
+      margin: 0;
       text-align: left;
     }
 
     .assignment .name {
       font-weight: bold;
-      font-size: 0.95em;
+      font-size: 1.15em;        /* 姓名放大 (原為 0.95em) */
       color: #000;
-      margin-top: auto;
+      line-height: 1.25;
     }
 
     /* ★★★ 見習專屬分隔線與跳色配色 ★★★ */
