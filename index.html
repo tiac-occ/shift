@@ -1901,7 +1901,10 @@
       visibility: hidden;
       pointer-events: none;
     }
+    /* 班表一路捲到視窗底端。只在內容末尾留出空間，讓最後一列可捲至切換列上方。 */
+    #content-wrapper > .header { flex: 0 0 auto; }
     #content-wrapper > main {
+      flex: 1 1 0;
       min-height: 0;
       padding-bottom: var(--occ-dock-space);
       scroll-padding-bottom: var(--occ-dock-space);
@@ -2057,14 +2060,11 @@
     }
     @media print { #occ-dock { display: none; } }
 
-    /* 讓首頁的四到六週自動分配可用高度。字級較大時保留自然行高，仍可捲動。 */
-    #personalCalendarView .calendar-section:first-child {
-      min-height: min(calc(100dvh - 174px), 824px);
-    }
+    /* 月曆依整個可視高度排列，切換列浮在內容上方。 */
     #myPersonalCalendarContainer .calendar-grid {
-      grid-template-rows: auto;
-      grid-auto-rows: 1fr;
-      min-height: clamp(0px, calc(100dvh - 206px - var(--occ-dock-space)), 680px);
+      grid-template-rows: max-content;
+      grid-auto-rows: auto;
+      min-height: clamp(0px, calc(100dvh - 206px), 800px);
     }
     #myPersonalCalendarContainer .calendar-day { min-height: 54px; }
     @media (max-width: 389px) {
@@ -2082,7 +2082,7 @@
     @media (max-height: 775px) {
       #myScheduleHeader { margin-bottom: 2px; }
       #myPersonalCalendarContainer .calendar-grid {
-        min-height: max(0px, calc(100dvh - 193px - var(--occ-dock-space)));
+        min-height: max(0px, calc(100dvh - 193px));
         gap: 4px;
       }
       #myPersonalCalendarContainer .calendar-weekday { padding-block: 4px; }
@@ -2090,60 +2090,17 @@
       #myPersonalCalendarContainer .shift-info { line-height: 1.12; margin-top: 1px; }
     }
 
-    /* 僅在訓練後端要求原工作站身分時出現。 */
-    #occ-training-login:not([hidden]) {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: flex;
-      padding: 22px 16px var(--occ-dock-space);
-      scroll-padding-bottom: var(--occ-dock-space);
-      overflow: auto;
-      background: #f7f8f3;
-      color: #253847;
-    }
-    #occ-workstation-form {
-      box-sizing: border-box;
-      width: min(100%, 410px);
-      margin: auto;
-      padding: clamp(20px, 6vw, 32px);
-      background: white;
-      border: 1px solid #d9e1df;
-      border-radius: 16px;
-      box-shadow: 0 6px 24px #1933440a;
-    }
-    #occ-workstation-form .occ-training-brand {
-      width: 42px; height: 42px; border-radius: 11px; color: white;
-      display: grid; place-items: center; background: #106965;
-    }
-    #occ-workstation-form svg {
-      width: 28px; height: 28px; fill: none; stroke: currentColor;
-      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-    }
-    #occ-workstation-form h2 {font-size: 22px; margin: 14px 0 6px;}
-    #occ-workstation-form p {font-size: 15px; line-height: 1.6; margin: 0; color: #536876;}
-    #occ-workstation-form label {display: block; margin: 17px 0 6px; font-weight: 600; font-size: 15px;}
-    #occ-workstation-form input, #occ-workstation-form button {
-      display: block; box-sizing: border-box; width: 100%; min-height: 46px; border-radius: 9px;
-      font: inherit; font-size: 16px; padding: 10px 12px; color: #253847;
-      border: 1px solid #b6c9c5; background: white;
-    }
-    #occ-workstation-form button {
-      color: white; font-weight: 600; border: none;
-      background: #087b74; cursor: pointer; margin-top: 20px;
-    }
-    #occ-workstation-form input:focus-visible, #occ-workstation-form button:focus-visible {
-      outline: 3px solid #14867f55; outline-offset: 2px;
-    }
-    #occ-workstation-form button:disabled { opacity: .65; }
-    #occ-workstation-form #occ-ws-error:not(:empty) { color: #ad3d39; margin-top: 12px; }
-    @media (max-height: 759px) {
-      #content-wrapper > main { margin-bottom: calc(var(--occ-dock-space) - 8px); padding-bottom: 10px; }
-    }
-
     /* 同一天同時有值班和 OJT 時，為原有標籤留出一行。 */
     #myPersonalCalendarContainer .calendar-day.with-ojt { padding-bottom: 22px; }
-    #myPersonalCalendarContainer .calendar-grid:has(.with-ojt) { grid-auto-rows: minmax(74px,auto); }
+    /* 末週的格子可延伸到切換列後方，日期與班別維持在格子上緣。 */
+    #myPersonalCalendarContainer .calendar-day.last-week {
+      --week-tail: calc(var(--occ-dock-h) + var(--occ-dock-y) - 4px);
+      padding-bottom: var(--week-tail);
+    }
+    #myPersonalCalendarContainer .calendar-day.last-week.with-ojt {
+      padding-bottom: calc(var(--week-tail) + 22px);
+    }
+    #myPersonalCalendarContainer .calendar-day.last-week.with-ojt::before { bottom: var(--week-tail); }
   </style>
 </head>
 
@@ -2186,21 +2143,6 @@
     <div id="occ-training-status" role="status" hidden>
       <span id="occ-training-message"></span>
       <button type="button" id="occ-training-retry" hidden>重新載入訓練管理</button>
-    </div>
-    <div id="occ-training-login" hidden>
-      <form id="occ-workstation-form">
-        <div class="occ-training-brand">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5zM6 11v5q6 5 12 0v-5M22 9v7"/></svg>
-        </div>
-        <h2>登入訓練管理</h2>
-        <p>請使用 OCC 工作站帳號登入。這次開啟 App 期間，切換系統不必再登入。</p>
-        <label for="occ-ws-email">工作站電子郵件</label>
-        <input id="occ-ws-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-        <label for="occ-ws-password">工作站密碼</label>
-        <input id="occ-ws-password" type="password" autocomplete="current-password" required>
-        <p id="occ-ws-error" role="alert"></p>
-        <button type="submit">登入訓練管理</button>
-      </form>
     </div>
   </section>
 
@@ -2765,71 +2707,6 @@
       const shiftOverlays = ['overlay','logout-confirm','noteModal','confirmModal','listingsSection']
         .map(id => document.getElementById(id));
 
-      // 訓練後端若只接受工作站專案，使用具名 Firebase App，班表登入不受影響。
-      // 不轉送班表密碼，工作站憑證僅留在這次開啟的頁面，不寫入本機儲存空間。
-      const login = document.getElementById('occ-training-login');
-      const form = document.getElementById('occ-workstation-form');
-      const email = document.getElementById('occ-ws-email');
-      const password = document.getElementById('occ-ws-password');
-      const feedback = document.getElementById('occ-ws-error');
-      const submit = form.querySelector('button');
-      let workAuth = null, workMode = false;
-      function showWorkLogin(reason) {
-        clearTimeout(timer);
-        setStatus('');
-        if (!workMode) email.value = auth.currentUser?.email || '';
-        workMode = true;
-        login.hidden = false;
-        frame.inert = true;
-        password.value = '';
-        feedback.textContent = reason || '';
-        login.scrollTop = 0;
-      }
-      form.addEventListener('submit', async event => {
-        event.preventDefault();
-        if (!uid || submit.disabled || !workMode) return;
-        const owner = uid;
-        submit.disabled = true;
-        submit.textContent = '正在確認身分…';
-        feedback.textContent = '';
-        try {
-          if (!workAuth) {
-            const secondary = firebase.initializeApp({
-              "apiKey": "AIzaSyCdoy7wQuUAINUMya2PQSkOtdBpfJRp4zQ",
-              "authDomain": "tpe-airport.firebaseapp.com",
-              "projectId": "tpe-airport",
-              "appId": "1:548219794000:web:7f0b854ec3db95e240d755"
-            }, 'occ-training-workstation');
-            workAuth = secondary.auth();
-            workAuth.onIdTokenChanged(user => {
-              if (user && workMode && login.hidden && uid) sendToken();
-            });
-          }
-          const pass = password.value;
-          password.value = '';
-          await workAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
-          if (owner !== uid) return;
-          await workAuth.signInWithEmailAndPassword(email.value.trim(), pass);
-          if (owner !== uid) { await workAuth.signOut(); return; }
-          login.hidden = true;
-          setStatus('正在同步訓練管理資料…');
-          await sendToken();
-        } catch (error) {
-          const errors = {
-            'auth/too-many-requests':'嘗試次數過多，請稍後再試。',
-            'auth/network-request-failed':'無法連線，請檢查網路後再試。',
-            'auth/user-disabled':'此工作站帳號已停用，請洽管理人員。',
-            'auth/invalid-email':'請確認電子郵件格式。',
-            'auth/unauthorized-domain':'請聯繫管理人員確認工作站的登入網域設定。'
-          };
-          feedback.textContent = errors[error.code] || '登入失敗，請確認 OCC 工作站的電子郵件與密碼。';
-        } finally {
-          password.value = '';
-          submit.disabled = false;
-          submit.textContent = '登入訓練管理';
-        }
-      });
-
       // 彈出選單、行程備註、日期明細和軟鍵盤都要優先操作。
       function updateDock() {
         const viewport = window.visualViewport;
@@ -2855,7 +2732,7 @@
         status.classList.toggle('is-loading', Boolean(text && !failed));
         message.textContent = text;
         retry.hidden = !failed;
-        if (frame) frame.inert = Boolean(text) || !login.hidden;
+        if (frame) frame.inert = Boolean(text);
       }
       function post(data) {
         if (frame && child && frame.contentDocument === child) {
@@ -2867,8 +2744,6 @@
         trainingObserver.disconnect();
         post({type: 'occ-training:logout'});
         frame?.remove();
-        login.hidden = true;
-        form.reset();
         frame = null;
         child = null;
         sending = null;
@@ -2890,7 +2765,7 @@
             setStatus('找不到訓練管理頁面，請確認兩個系統的 HTML 已部署在同一層資料夾。', true);
           }
         });
-        frame.src = './occ-training.html?v=20261215-shift1';
+        frame.src = './occ-training.html?v=20261215-float-ojt';
         setStatus('正在開啟訓練管理…');
         panel.appendChild(frame);
         timer = setTimeout(() => {
@@ -2902,13 +2777,14 @@
       // 沿用訓練管理的身分驗證介面。憑證只傳給提出要求的同來源子頁。
       async function sendToken(refresh = false) {
         const owner = uid;
-        const user = workMode ? workAuth?.currentUser : auth.currentUser;
+        const user = auth.currentUser;
         const target = child;
-        if (!target || !owner || !login.hidden || !user || auth.currentUser?.uid !== owner || sending === target) return;
+        if (!target || !owner || !user || auth.currentUser?.uid !== owner || sending === target) return;
         sending = target;
         try {
+          if (refresh && user.reload) await user.reload();
           const idToken = await user.getIdToken(refresh);
-          if (child !== target || owner !== uid || auth.currentUser?.uid !== owner || !login.hidden) return;
+          if (child !== target || owner !== uid || auth.currentUser?.uid !== owner) return;
           post({type: 'occ-training:auth', idToken});
           clearTimeout(timer);
           setStatus('');
@@ -2923,14 +2799,6 @@
       }
       window.addEventListener('message', event => {
         if (!frame || !uid || event.source !== frame.contentWindow || event.origin !== origin) return;
-        if (event.data?.type === 'occ-training:workstation-required' && child && child === frame.contentDocument) {
-          const again = workMode;
-          showWorkLogin(again ? (event.data.unmapped
-            ? '學員名單尚未對應這個工作站帳號，請洽訓練組確認電子郵件。'
-            : '訓練系統無法驗證這個工作站帳號，請洽管理人員。') : '');
-          if (again && workAuth?.currentUser) workAuth.signOut().catch(() => {});
-          return;
-        }
         if (event.data?.type !== 'occ-training:request-token') return;
         const doc = frame.contentDocument;
         if (!doc?.getElementById('bootScreen') || !doc.getElementById('dayDialog')) return;
@@ -2942,7 +2810,7 @@
           doc.documentElement.classList.add('occ-shift-embed');
           syncInsets();
         }
-        setStatus(workMode ? '正在確認工作站登入身分…' : '正在確認班表登入身分…');
+        setStatus('正在確認班表登入身分…');
         clearTimeout(timer);
         timer = setTimeout(() => setStatus('登入驗證逾時，請稍後再試。', true), 25000);
         post({ type: 'occ-training:visibility', active: trainingActive() });
@@ -2963,7 +2831,6 @@
           tab.setAttribute('aria-selected', String(selected));
           tab.tabIndex = selected ? 0 : -1;
         });
-        if (!training) password.value = '';
         document.body.classList.toggle('occ-in-training', training);
         appWrapper.toggleAttribute('inert', training);
         appWrapper.setAttribute('aria-hidden', String(training));
@@ -2993,7 +2860,6 @@
           dock.hidden = true;
           removeTraining();
           shiftOverlays.forEach(el => el.style.display = 'none');
-          if (workAuth) workAuth.signOut().catch(() => {});
           appWrapper.style.display = 'none';
           location.reload();
           return;
@@ -3622,6 +3488,7 @@
         let calendarHTML = `<div class="calendar-grid">`;
         const weekdays = ['日', '一', '二', '三', '四', '五', '六']; weekdays.forEach(wd => { calendarHTML += `<div class="calendar-weekday">${wd}</div>`; });
         for (let i = 0; i < firstDay; i++) { calendarHTML += `<div class="calendar-day empty"></div>`; }
+        const lastWeekStart = daysInMonth - (firstDay + daysInMonth - 1) % 7;
         for (let day = 1; day <= daysInMonth; day++) {
           const shift = personalShifts[day]; let shiftClass = 'day-off'; let shiftInfo = '-'; let hasShift = "false"; let shiftDataStr = "";
           if (shift) { 
@@ -3636,6 +3503,7 @@
             hasShift = "true"; 
             shiftDataStr = `data-shift-name="${shift.fullLabel}" data-shift-value="${shift.backendValue}" data-shift-type="${shift.type}"`; 
           }
+          if (day >= lastWeekStart && containerElement.id === 'myPersonalCalendarContainer') shiftClass += ' last-week';
           let todayClass = ''; if (!isInteractive && year === currentYear && month === currentMonth && day === currentDay) { todayClass = ' today'; }
           let noteClass = ''; if (!isInteractive && personName === state.loggedInUserName) { const dateKey = `${year}-${month + 1}-${day}`; if (state.notesData[dateKey]) { noteClass = ' has-note'; } }
           calendarHTML += `<div class="calendar-day ${shiftClass}${todayClass}${noteClass}" data-day="${day}" data-has-shift="${hasShift}" ${shiftDataStr}><div class="day-number">${day}</div><div class="shift-info">${shiftInfo}</div></div>`;

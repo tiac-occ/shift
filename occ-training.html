@@ -264,6 +264,7 @@ td:has(.perm-select){min-width:126px}
 .course-card .date-block b{font-size:20px}
 .course-card .date-block small{font-size:13px}
 .course-card .actions{max-width:340px}
+.course-card>.course-content:last-child{grid-column:2/-1}
 .course-card.is-past{background:#fbfcfa;box-shadow:none}
 .is-past .course-title{color:#53636d}
 .course-title{font-size:17px;line-height:1.48;font-weight:700;text-wrap:pretty}
@@ -1371,7 +1372,7 @@ function courseQueryRow(c,q){
         <h2>${esc(String(c.name||'未命名課程').replace(/\s*[\r\n]+\s*/g,'／'))}</h2>
         <div class="roster-teacher">${icon('person')}${esc(teacher||'講師未定')}</div>
       </div>
-      ${canOpen?`<button class="text-action" ${courseAction(c)}>報名與請假 ${icon('arrow')}</button>`:''}
+      ${canOpen?`<button class="text-action" ${courseAction(c)}>${isOjtCourse(c)?'報名與請假':'查看課程'} ${icon('arrow')}</button>`:''}
     </header>
     <div class="roster-columns">
       ${queryRoster('派訓學員',c.assignedStudents,true,q)}
@@ -1420,7 +1421,10 @@ function renderCourseQuery(){
   filterCourseQuery();
 }
 
-function isOjtCourse(c){return /OJT/i.test(String(c?.category||c?.courseCategory||'').trim())}
+function isOjtCourse(c){
+  const category=String(c?.category || c?.courseCategory || '').normalize('NFKC').trim();
+  return category.toUpperCase()==='OJT';
+}
 // 海報跟著指定場次，課程到期或排序變動時，不會把插圖配給另一堂課。
 const OJT_FEATURES = [
   ['2026/12/18','08:30','充電樁及防火設備使用教育訓練','schiphol'],
@@ -1758,7 +1762,7 @@ function renderHome(){
       <header class="panel-heading"><h2>我的近期課程</h2><button class="text-action" onclick="showModule('calendar')">訓練行事曆 ${icon('arrow')}</button></header>
       ${up.length?up.slice(0,4).map(sessionRow).join('')+
       (up.length>4?`<details class="more-sessions"><summary>還有 ${up.length-4} 堂課程 ${icon('down')}</summary>${up.slice(4).map(sessionRow).join('')}</details>`:''):
-      `<div class="empty schedule-empty">${icon('calendar')}<b>近期沒有排定的課程</b><button class="text-action" onclick="showModule('registration')">瀏覽可報名課程 ${icon('arrow')}</button></div>`}
+      `<div class="empty schedule-empty">${icon('calendar')}<b>近期沒有排定的課程</b><button class="text-action" onclick="showModule('registration')">瀏覽課程 ${icon('arrow')}</button></div>`}
     </section>
     <section class="card shortcuts">
       <header class="panel-heading"><h2>常用功能</h2></header>
@@ -2043,6 +2047,11 @@ let enrollmentQueue=Promise.resolve();
 function changeEnrollment(action, token, btn, payload, pending, done, failed){
   const courseKey=keyValue(token);
   if(!courseKey || btn?.disabled || !APP.boot)return;
+  // 只限制新增報名，保留各類課程既有的取消報名及請假操作。
+  if(action==='registerCourse' && !isOjtCourse(courseByKey(courseKey))){
+    toast('僅 OJT 課程開放自行報名。');
+    return;
+  }
   const boot=APP.boot, session=APP.enrollmentSession, original=btn?.textContent;
   if(btn){btn.disabled=true;btn.textContent=pending}
   const sameUser=()=>session===APP.enrollmentSession&&boot===APP.boot;
@@ -2070,11 +2079,15 @@ function changeEnrollment(action, token, btn, payload, pending, done, failed){
   });
   return enrollmentQueue;
 }
+function courseByKey(key){
+  return (APP.boot?.courses||[]).find(c=>String(c.key)===String(key));
+}
 function registerCourse(key,btn){
   return changeEnrollment('registerCourse',key,btn,{},'報名處理中…','已報名','報名失敗');
 }
 function cancelCourseRegistration(key,btn){
-  if(!confirm('確定要取消這堂課的報名嗎？'))return;
+  const question=isOjtCourse(courseByKey(keyValue(key)))?'確定要取消這堂課的報名嗎？':'這堂課取消後無法自行重新報名，確定要取消嗎？';
+  if(!confirm(question))return;
   return changeEnrollment('cancelRegistration',key,btn,{},'取消中…','報名已取消','取消報名失敗');
 }
 function submitLeave(key,btn){
@@ -2124,7 +2137,7 @@ function renderRegistration(){
     ${searchField('regSearch','搜尋課名、講師或日期','courseFilter.q=this.value;filterCourses()',courseFilter.q)}
     <span class="result-count" aria-live="polite">共 <b id="regCount">${rows.length}</b> 堂</span>
   </div>`;
-  $id('main').innerHTML=pageTitle('課程報名與請假','已報名的課程可取消後再報名。已排訓的同仁若需請假，請填寫原因。')+toolbar+
+  $id('main').innerHTML=pageTitle('課程報名與請假','僅 OJT 課程開放自行報名。已排訓的同仁若需請假，請填寫原因。')+toolbar+
   `<div class="course-list" id="courses">${rows.map(c=>{
     const r=regs[c.key],f=coursePersonFlags(c,r),webLeave=f.webLeave,open=APP.leaveKey===c.key;
     let action='';
@@ -2136,7 +2149,7 @@ function renderRegistration(){
       else action=`<span class="status s-plan">已排訓</span><label class="leave-check"><input type="checkbox" ${open?'checked':''} data-key="${esc(keyToken(c.key))}" onchange="toggleLeaveForm(this.dataset.key,this.checked)"> 請假</label>`;
     }else if(f.officialLeave||webLeave)action=statusBadge('已請假');
     else if(f.registered)action=`<span class="status s-reg">已報名</span><button class="danger" data-key="${esc(keyToken(c.key))}" onclick="cancelCourseRegistration(this.dataset.key,this)">取消報名</button>`;
-    else action=`<button class="primary" data-key="${esc(keyToken(c.key))}" onclick="registerCourse(this.dataset.key,this)">報名課程</button>`;
+    else if(isOjtCourse(c))action=`<button class="primary" data-key="${esc(keyToken(c.key))}" onclick="registerCourse(this.dataset.key,this)">報名課程</button>`;
     const leavePanel=open&&f.assigned&&!f.officialLeave?`<div class="leave-panel"><div class="field" style="margin:0"><label for="leaveReason">請假原因 <span style="color:#b42318">＊必填</span></label><textarea id="leaveReason" rows="3" placeholder="請填寫請假原因">${esc(webLeave?(r.leaveReason||''):'')}</textarea></div><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="primary" data-key="${esc(keyToken(c.key))}" onclick="submitLeave(this.dataset.key,this)">送出請假</button><button class="secondary" onclick="APP.leaveKey=null;renderRegistration()">取消</button></div></div>`:'';
     const note=webLeave&&r.leaveReason?`<div class="note" style="margin-top:6px">請假原因：${esc(r.leaveReason)}${r.leaveAt?`<br>送出時間：${esc(r.leaveAt)}`:''}</div>`:'';
     const key=esc(keyToken(c.key)),teacher=slashList(c.instructor||'');
@@ -2150,7 +2163,7 @@ function renderRegistration(){
           ${teacher?`<span>${icon('person')}${esc(teacher)}</span>`:''}
         </div>${note}
       </div>
-      <div class="actions">${action}</div>${leavePanel}
+      ${action?`<div class="actions">${action}</div>`:''}${leavePanel}
     </article>`;
   }).join('')}<div id="regEmpty" class="card empty" hidden>${icon(rows.length?'search':'calendar')}${rows.length?'找不到符合條件的課程。':'目前沒有課程。'}${rows.length?'<button class="text-action" onclick="resetCourseFilter();renderRegistration()">清除篩選</button>':''}</div></div>`;
   filterCourses();
@@ -2381,7 +2394,7 @@ function defaultImageYear(){const ys=imageYears(),nowRoc=new Date().getFullYear(
 function monthsWithCourses(roc){return [...new Set((APP.boot?.courses||[]).filter(c=>Number(c.year)===Number(roc)).map(c=>Number(c.month)).filter(Boolean))].sort((a,b)=>a-b)}
 function defaultImageMonth(roc){const ms=monthsWithCourses(roc),nowM=new Date().getMonth()+1;if(Number(roc)===new Date().getFullYear()-1911&&ms.includes(nowM))return nowM;return ms.includes(nowM)?nowM:(ms[0]||nowM)}
 function courseDayInMonth(q,roc,m){const key=String(q.dateKeyStart||'');let mm=key.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(mm){const r=Number(mm[1])-1911;return r===Number(roc)&&Number(mm[2])===Number(m)?Number(mm[3]):0}mm=String(q.dateStart||'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);if(mm){const y=Number(mm[1]),r=y>1911?y-1911:y;return r===Number(roc)&&Number(mm[2])===Number(m)?Number(mm[3]):0}return Number(q.year)===Number(roc)&&Number(q.month)===Number(m)?Number(String(q.dateStart||'').split(/[\/-]/).pop())||0:0}
-function monthCat(q){return q.category==='OJT'?'OJT':q.category==='訓練'?'訓練':'講座研習'}
+function monthCat(q){return isOjtCourse(q)?'OJT':(q.category||q.courseCategory)==='訓練'?'訓練':'講座研習'}
 function monthCardMetrics(ctx,q,w){const pad=14,timeFs=22,titleFs=19,spFs=15;setCanvasFont(ctx,titleFs,'bold');const title=String(q.name||'').replace(/\s*\n\s*/g,'／').trim(),titleLines=canvasLines(ctx,title,w-pad*2);let speakerLines=[];const sp=slashText(q.instructor||'').replace(/^略$/,'');if(sp){setCanvasFont(ctx,spFs,'bold');speakerLines=canvasLines(ctx,'講師：'+sp,w-pad*2)}const h=pad+28+titleLines.length*24+(speakerLines.length?speakerLines.length*20+5:0)+pad;return{h:Math.max(72,h),titleLines,speakerLines,timeFs,titleFs,spFs,pad}}
 function renderMonthImage(){if(!APP.cap.admin)return showModule('home');const ys=imageYears(),dy=defaultImageYear(),dm=defaultImageMonth(dy);document.getElementById('main').innerHTML=pageTitle('每月行事曆圖片','公用行事曆，不標註個人課程；有課日期自動增高，沒課日期縮小。')+`<div class="admin-tool-grid"><div class="card image-form"><div class="field"><label for="monthYear">年度</label><select id="monthYear" onchange="syncMonthOptions();drawMonthImage()">${ys.map(y=>`<option value="${y}" ${Number(y)===Number(dy)?'selected':''}>${y}年</option>`).join('')}</select></div><div class="field"><label for="monthNum">月份</label><select id="monthNum" onchange="drawMonthImage()">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${(i+1)===dm?'selected':''}>${i+1}月</option>`).join('')}</select></div><div id="monthCourseHint" class="report-note"></div><button class="download-btn" onclick="downloadMonthImage()">${icon("download")}下載每月行事曆 JPG</button><p class="report-note">OJT＝藍、訓練＝綠、講座研習＝橘；此為全體共用行事曆。</p></div><div class="canvas-card"><canvas id="monthCanvas" width="1200" height="1800"></canvas></div></div>`;syncMonthOptions();ensureCjkFonts().then(drawMonthImage)}
 function syncMonthOptions(){const y=Number(document.getElementById('monthYear')?.value||defaultImageYear()),sel=document.getElementById('monthNum');if(!sel)return;const ms=monthsWithCourses(y),cur=Number(sel.value||defaultImageMonth(y));if(!ms.includes(cur)&&ms.length)sel.value=String(defaultImageMonth(y));const count=(APP.boot?.courses||[]).filter(c=>Number(c.year)===y&&Number(c.month)===Number(sel.value)).length,hint=document.getElementById('monthCourseHint');if(hint)hint.textContent=`目前選擇：${y}年${sel.value}月，共 ${count} 堂課程。`}
