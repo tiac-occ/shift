@@ -2060,11 +2060,16 @@
     }
     @media print { #occ-dock { display: none; } }
 
-    /* 月曆依整個可視高度排列，切換列浮在內容上方。 */
+    /* 星期標題依字高排版，每一週等高。切換列所需的空間留在兩份班表之間，隨內容捲動。 */
+    #personalCalendarView {
+      --calendar-overlap: 14px;
+      --calendar-gap: calc(var(--occ-dock-y) + var(--occ-dock-h) - var(--calendar-overlap));
+    }
+    #personalCalendarView .comparison-calendar-container { row-gap: var(--calendar-gap); }
     #myPersonalCalendarContainer .calendar-grid {
       grid-template-rows: max-content;
-      grid-auto-rows: auto;
-      min-height: clamp(0px, calc(100dvh - 206px), 800px);
+      grid-auto-rows: 1fr;
+      min-height: clamp(0px, calc(100dvh - 199px - var(--calendar-gap)), 800px);
     }
     #myPersonalCalendarContainer .calendar-day { min-height: 54px; }
     @media (max-width: 389px) {
@@ -2080,9 +2085,10 @@
       #myPersonalCalendarContainer .shift-info { line-height: 1.19; margin-top: 3px; }
     }
     @media (max-height: 775px) {
+      #personalCalendarView { --calendar-overlap: 8px; }
       #myScheduleHeader { margin-bottom: 2px; }
       #myPersonalCalendarContainer .calendar-grid {
-        min-height: max(0px, calc(100dvh - 193px));
+        min-height: max(0px, calc(100dvh - 186px - var(--calendar-gap)));
         gap: 4px;
       }
       #myPersonalCalendarContainer .calendar-weekday { padding-block: 4px; }
@@ -2090,17 +2096,12 @@
       #myPersonalCalendarContainer .shift-info { line-height: 1.12; margin-top: 1px; }
     }
 
+    @media (max-height: 700px) {
+      #personalCalendarView { --calendar-overlap: 0px; }
+    }
     /* 同一天同時有值班和 OJT 時，為原有標籤留出一行。 */
+    #personalCalendarView:has(#myPersonalCalendarContainer .with-ojt) { --calendar-overlap: -5px; }
     #myPersonalCalendarContainer .calendar-day.with-ojt { padding-bottom: 22px; }
-    /* 末週的格子可延伸到切換列後方，日期與班別維持在格子上緣。 */
-    #myPersonalCalendarContainer .calendar-day.last-week {
-      --week-tail: calc(var(--occ-dock-h) + var(--occ-dock-y) - 4px);
-      padding-bottom: var(--week-tail);
-    }
-    #myPersonalCalendarContainer .calendar-day.last-week.with-ojt {
-      padding-bottom: calc(var(--week-tail) + 22px);
-    }
-    #myPersonalCalendarContainer .calendar-day.last-week.with-ojt::before { bottom: var(--week-tail); }
   </style>
 </head>
 
@@ -3488,7 +3489,6 @@
         let calendarHTML = `<div class="calendar-grid">`;
         const weekdays = ['日', '一', '二', '三', '四', '五', '六']; weekdays.forEach(wd => { calendarHTML += `<div class="calendar-weekday">${wd}</div>`; });
         for (let i = 0; i < firstDay; i++) { calendarHTML += `<div class="calendar-day empty"></div>`; }
-        const lastWeekStart = daysInMonth - (firstDay + daysInMonth - 1) % 7;
         for (let day = 1; day <= daysInMonth; day++) {
           const shift = personalShifts[day]; let shiftClass = 'day-off'; let shiftInfo = '-'; let hasShift = "false"; let shiftDataStr = "";
           if (shift) { 
@@ -3503,7 +3503,6 @@
             hasShift = "true"; 
             shiftDataStr = `data-shift-name="${shift.fullLabel}" data-shift-value="${shift.backendValue}" data-shift-type="${shift.type}"`; 
           }
-          if (day >= lastWeekStart && containerElement.id === 'myPersonalCalendarContainer') shiftClass += ' last-week';
           let todayClass = ''; if (!isInteractive && year === currentYear && month === currentMonth && day === currentDay) { todayClass = ' today'; }
           let noteClass = ''; if (!isInteractive && personName === state.loggedInUserName) { const dateKey = `${year}-${month + 1}-${day}`; if (state.notesData[dateKey]) { noteClass = ' has-note'; } }
           calendarHTML += `<div class="calendar-day ${shiftClass}${todayClass}${noteClass}" data-day="${day}" data-has-shift="${hasShift}" ${shiftDataStr}><div class="day-number">${day}</div><div class="shift-info">${shiftInfo}</div></div>`;
