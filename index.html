@@ -1459,88 +1459,6 @@
     }
 
 
-    /* OJT 專區樣式 */
-    .ojt-container {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      margin-top: 10px;
-    }
-
-    .ojt-card {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border-left: 5px solid var(--starlux-gold);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .ojt-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-    }
-
-    .ojt-datetime {
-      font-size: 1.2em;
-      font-weight: bold;
-      color: var(--starlux-header);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed var(--border-color);
-    }
-
-    .ojt-trainees-title {
-      font-weight: bold;
-      color: #555;
-      margin-bottom: 10px;
-    }
-
-    .ojt-trainees-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .ojt-tag {
-      background-color: var(--starlux-teal-light);
-      color: var(--starlux-teal);
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.9em;
-      font-weight: 600;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-      border: 1px solid rgba(89, 114, 122, 0.2);
-    }
-
-    .ojt-tag:hover {
-      background-color: var(--starlux-teal);
-      color: white;
-    }
-
-    .ojt-tag-mine {
-      position: relative;
-      overflow: hidden;
-      background-color: var(--starlux-gold-light) !important;
-      color: var(--starlux-header) !important;
-      border-color: var(--starlux-gold) !important;
-    }
-
-    .ojt-tag-mine::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 4px;
-      background: linear-gradient(90deg, var(--starlux-gold), #fff, var(--starlux-gold));
-      background-size: 200% 100%;
-      animation: movingLine 1.5s linear infinite;
-    }
-
     /* ========================================== */
     /* ========== 班務媒合平台 專用樣式 ========== */
     /* ========================================== */
@@ -1971,6 +1889,261 @@
     .listing-card.perfect-match .perfect-match-indicator {
       display: flex;
     }
+
+    /* OCC 系統切換。兩套介面維持各自的捲動容器。 */
+    :root {
+      --occ-dock-y: calc(14px + env(safe-area-inset-bottom, 0px));
+      --occ-dock-h: 60px;
+      --occ-dock-space: calc(var(--occ-dock-y) + var(--occ-dock-h) + 16px);
+    }
+    #app-wrapper, #content-wrapper, #login-container { height: 100dvh; }
+    #app-wrapper[inert], #occ-training-panel[inert], body.occ-in-training #sakura-container {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #content-wrapper > main {
+      min-height: 0;
+      padding-bottom: var(--occ-dock-space);
+      scroll-padding-bottom: var(--occ-dock-space);
+    }
+    #sidebar { overflow-y: auto; box-sizing: border-box; }
+    #sidebar:not(.open) {
+      visibility: hidden;
+      transition: transform .3s ease, visibility 0s .3s;
+    }
+    /* 保留整個 iframe 的尺寸，來回切換不重設捲動位置、表單或手機選單版面。 */
+    #occ-training-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: #f7f8f3;
+    }
+    #occ-training-frame { display: block; width: 100%; height: 100%; border: 0; }
+    #occ-training-status:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #f7f8f3;
+      color: #253847;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      overflow: auto;
+      text-align: center;
+      gap: 16px;
+      padding: 16px 24px var(--occ-dock-space);
+      line-height: 1.65;
+    }
+    #occ-training-status.is-loading::before {
+      content: "";
+      width: 24px;
+      height: 24px;
+      border: 3px solid #cde4e0;
+      border-top-color: #087b74;
+      border-radius: 50%;
+      animation: occ-wait .85s linear infinite;
+    }
+    @keyframes occ-wait { to { transform: rotate(360deg) } }
+    #occ-training-retry {
+      font: inherit;
+      font-weight: 600;
+      color: white;
+      background: #087b74;
+      padding: 11px 22px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* 半透明玻璃外框、內緣高光與可滑動的作用中底色 */
+    #occ-dock {
+      --rim: 6px;
+      --selected: #3e4b5c;
+      --tint: 48, 65, 88;
+      position: fixed;
+      left: 50%;
+      bottom: var(--occ-dock-y);
+      transform: translateX(-50%);
+      z-index: 1500;
+      isolation: isolate;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: min(302px, calc(100% - 32px));
+      height: var(--occ-dock-h);
+      padding: var(--rim);
+      border: 1px solid rgba(255,255,255,.94);
+      border-radius: 999px;
+      background: linear-gradient(160deg,rgba(255,255,255,.96),rgba(233,240,245,.94));
+      box-shadow: 0 12px 32px -5px rgba(23,43,61,.21), 0 3px 8px rgba(25,46,63,.10),
+                  0 0 0 .7px rgba(62,81,99,.10), inset 0 1px 2px white, inset 0 -2px 5px #aec2d238;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #occ-dock[hidden], #occ-dock.is-obscured { display: none; }
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      #occ-dock {
+        background: linear-gradient(155deg,rgba(255,255,255,.80),rgba(246,250,252,.57) 62%,rgba(235,244,248,.71));
+        -webkit-backdrop-filter: blur(18px) saturate(155%);
+        backdrop-filter: blur(18px) saturate(155%);
+      }
+    }
+    #occ-dock::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: var(--rim);
+      bottom: var(--rim);
+      left: var(--rim);
+      width: calc(50% - var(--rim));
+      border-radius: inherit;
+      background-color: var(--selected);
+      background-image: linear-gradient(168deg,rgba(255,255,255,.13),transparent 59%,rgba(10,27,42,.14));
+      box-shadow: 0 3px 8px -1px rgba(var(--tint),.32), 0 1px 2px rgba(var(--tint),.25),
+                  inset 0 1px 1px rgba(255,255,255,.40), inset 0 -1px 2px rgba(10,32,48,.22);
+      transition: transform .28s cubic-bezier(.2,.79,.21,1), background-color .24s, box-shadow .24s;
+    }
+    #occ-dock[data-system="training"] { --selected: #087870; --tint: 6, 99, 95; }
+    #occ-dock[data-system="training"]::before { transform: translateX(100%); }
+    #occ-dock button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: #35485a;
+      min-width: 0;
+      padding: 0 4px;
+      white-space: nowrap;
+      border: none;
+      border-radius: inherit;
+      background: transparent;
+      font: 650 15px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+      letter-spacing: .045em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: color .16s, transform .15s, background-color .15s;
+    }
+    #occ-dock button[aria-selected="true"] { color: white; text-shadow: 0 1px 2px #092c3d26; }
+    #occ-dock svg {
+      width: 22px; height: 22px; flex: none;
+      stroke: currentColor; stroke-width: 1.8; fill: none;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    #occ-dock button[aria-selected="true"] .occ-detail { stroke: #ffe3a1; }
+    #occ-dock button:focus-visible { outline: 3px solid #2669b7; outline-offset: 2px; }
+    #occ-dock button:active { transform: scale(.96); }
+    @media (hover:hover) {
+      #occ-dock button[aria-selected="false"]:hover { background: #ffffff85; color: #132c43; }
+    }
+    @media (min-width: 901px) {
+      :root { --occ-dock-y: calc(20px + env(safe-area-inset-bottom, 0px)); --occ-dock-h: 64px; }
+      #occ-dock { width: 318px; }
+      #occ-dock button { font-size: 16px; }
+    }
+    @media (max-width: 355px), (max-height: 500px) {
+      :root { --occ-dock-y: calc(8px + env(safe-area-inset-bottom, 0px)); --occ-dock-h: 56px; }
+      #occ-dock { --rim: 5px; width: min(276px, calc(100% - 24px)); }
+      #occ-dock button { font-size: 14px; gap: 7px; }
+      #occ-dock svg { width: 20px; height: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #occ-dock button, #occ-dock::before { transition: none; }
+      #occ-training-status.is-loading::before { animation: none; }
+    }
+    @media (forced-colors: active) {
+      #occ-dock button[aria-selected="true"] { outline: 2px solid Highlight; }
+    }
+    @media print { #occ-dock { display: none; } }
+
+    /* 讓首頁的四到六週自動分配可用高度。字級較大時保留自然行高，仍可捲動。 */
+    #personalCalendarView .calendar-section:first-child {
+      min-height: min(calc(100dvh - 174px), 824px);
+    }
+    #myPersonalCalendarContainer .calendar-grid {
+      grid-template-rows: auto;
+      grid-auto-rows: 1fr;
+      min-height: clamp(0px, calc(100dvh - 206px - var(--occ-dock-space)), 680px);
+    }
+    #myPersonalCalendarContainer .calendar-day { min-height: 54px; }
+    @media (max-width: 389px) {
+      #sidebar-toggle { left: 6px; width: 39px; font-size: 28px; }
+      .bell-wrapper { right: 7px; }
+      .month-selector { gap: 4px; }
+      .month-selector h1 { margin-inline: 5px; font-size: clamp(17px,5.7vw,22px); }
+      .month-selector button { width: 36px; height: 36px; font-size: 21px; }
+      nav.view-selector button { padding-inline: 4px; }
+    }
+    @media (max-height: 875px), (max-width: 369px) {
+      #myPersonalCalendarContainer .calendar-day { padding: 4px 3px; line-height: 1.18; }
+      #myPersonalCalendarContainer .shift-info { line-height: 1.19; margin-top: 3px; }
+    }
+    @media (max-height: 775px) {
+      #myScheduleHeader { margin-bottom: 2px; }
+      #myPersonalCalendarContainer .calendar-grid {
+        min-height: max(0px, calc(100dvh - 193px - var(--occ-dock-space)));
+        gap: 4px;
+      }
+      #myPersonalCalendarContainer .calendar-weekday { padding-block: 4px; }
+      #myPersonalCalendarContainer .calendar-day { padding-block: 3px; line-height: 1.13; }
+      #myPersonalCalendarContainer .shift-info { line-height: 1.12; margin-top: 1px; }
+    }
+
+    /* 僅在訓練後端要求原工作站身分時出現。 */
+    #occ-training-login:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      padding: 22px 16px var(--occ-dock-space);
+      scroll-padding-bottom: var(--occ-dock-space);
+      overflow: auto;
+      background: #f7f8f3;
+      color: #253847;
+    }
+    #occ-workstation-form {
+      box-sizing: border-box;
+      width: min(100%, 410px);
+      margin: auto;
+      padding: clamp(20px, 6vw, 32px);
+      background: white;
+      border: 1px solid #d9e1df;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px #1933440a;
+    }
+    #occ-workstation-form .occ-training-brand {
+      width: 42px; height: 42px; border-radius: 11px; color: white;
+      display: grid; place-items: center; background: #106965;
+    }
+    #occ-workstation-form svg {
+      width: 28px; height: 28px; fill: none; stroke: currentColor;
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    #occ-workstation-form h2 {font-size: 22px; margin: 14px 0 6px;}
+    #occ-workstation-form p {font-size: 15px; line-height: 1.6; margin: 0; color: #536876;}
+    #occ-workstation-form label {display: block; margin: 17px 0 6px; font-weight: 600; font-size: 15px;}
+    #occ-workstation-form input, #occ-workstation-form button {
+      display: block; box-sizing: border-box; width: 100%; min-height: 46px; border-radius: 9px;
+      font: inherit; font-size: 16px; padding: 10px 12px; color: #253847;
+      border: 1px solid #b6c9c5; background: white;
+    }
+    #occ-workstation-form button {
+      color: white; font-weight: 600; border: none;
+      background: #087b74; cursor: pointer; margin-top: 20px;
+    }
+    #occ-workstation-form input:focus-visible, #occ-workstation-form button:focus-visible {
+      outline: 3px solid #14867f55; outline-offset: 2px;
+    }
+    #occ-workstation-form button:disabled { opacity: .65; }
+    #occ-workstation-form #occ-ws-error:not(:empty) { color: #ad3d39; margin-top: 12px; }
+    @media (max-height: 759px) {
+      #content-wrapper > main { margin-bottom: calc(var(--occ-dock-space) - 8px); padding-bottom: 10px; }
+    }
+
+    /* 同一天同時有值班和 OJT 時，為原有標籤留出一行。 */
+    #myPersonalCalendarContainer .calendar-day.with-ojt { padding-bottom: 22px; }
+    #myPersonalCalendarContainer .calendar-grid:has(.with-ojt) { grid-auto-rows: minmax(74px,auto); }
   </style>
 </head>
 
@@ -1991,12 +2164,51 @@
     </div>
   </div>
 
-  <div id="app-wrapper">
+  <nav id="occ-dock" role="tablist" aria-label="系統切換" data-system="shift" hidden>
+    <button id="occ-shift-tab" type="button" role="tab" aria-controls="app-wrapper" aria-selected="true" data-system="shift">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4.7" width="18" height="16.5" rx="3.2"/>
+        <path d="M7.5 2.6v4.1m9-4.1v4.1M3.4 10h17.2"/>
+        <path class="occ-detail" d="m8.8 15.5 2.2 2.1 4.4-4.5"/>
+      </svg>
+      <span>OCC 班表</span>
+    </button>
+    <button id="occ-training-tab" type="button" role="tab" aria-controls="occ-training-panel" aria-selected="false" data-system="training" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M1.7 9 12 4l10.3 5L12 14 1.7 9Z"/>
+        <path d="M5.4 11v5.2c3.7 3.3 9.5 3.3 13.2 0V11"/>
+        <path class="occ-detail" d="M22.2 9.3v6.5m0 0-.9 1.9h1.8z"/>
+      </svg>
+      <span>訓練管理</span>
+    </button>
+  </nav>
+  <section id="occ-training-panel" role="tabpanel" aria-labelledby="occ-training-tab" aria-hidden="true" inert>
+    <div id="occ-training-status" role="status" hidden>
+      <span id="occ-training-message"></span>
+      <button type="button" id="occ-training-retry" hidden>重新載入訓練管理</button>
+    </div>
+    <div id="occ-training-login" hidden>
+      <form id="occ-workstation-form">
+        <div class="occ-training-brand">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5zM6 11v5q6 5 12 0v-5M22 9v7"/></svg>
+        </div>
+        <h2>登入訓練管理</h2>
+        <p>請使用 OCC 工作站帳號登入。這次開啟 App 期間，切換系統不必再登入。</p>
+        <label for="occ-ws-email">工作站電子郵件</label>
+        <input id="occ-ws-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="occ-ws-password">工作站密碼</label>
+        <input id="occ-ws-password" type="password" autocomplete="current-password" required>
+        <p id="occ-ws-error" role="alert"></p>
+        <button type="submit">登入訓練管理</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="app-wrapper" role="tabpanel" aria-labelledby="occ-shift-tab">
     <div id="sidebar">
       <div id="sidebar-header"><span id="user-info"></span></div>
       <nav id="sidebar-nav">
         <a href="#" data-page="home" class="active">首頁</a>
-        <a href="#" data-page="ojtZone">OJT名單</a>
         <a href="#" data-page="shiftZone">調代專區</a>
         <a href="#" data-page="matchZone">班務媒合</a>
         <a href="#" data-page="account">帳號管理</a>
@@ -2009,7 +2221,7 @@
     <div id="content-wrapper">
       <header class="header">
         <div class="header-top-row">
-          <button id="sidebar-toggle">☰</button>
+          <button id="sidebar-toggle" aria-label="開啟班表選單" aria-controls="sidebar">☰</button>
           <div class="month-selector">
             <button id="prevMonthBtn">&lt;</button>
             <h1 id="monthTitle"></h1>
@@ -2106,10 +2318,6 @@
           </div>
         </div>
 
-
-        <div id="ojtZone" class="page">
-          <div id="ojtContent" class="ojt-container"></div>
-        </div>
 
         <div id="shiftZone" class="page">
           <div id="shiftChangeView" class="view active">
@@ -2542,12 +2750,264 @@
     const loginForm = document.getElementById('login-form');
     const loginError = document.getElementById('login-error');
 
-    auth.onAuthStateChanged(user => {
-      if (user) {
-        loginContainer.style.display = 'none'; appWrapper.style.display = 'flex';
-        if (typeof initializeApp !== 'undefined' && !window.appInitialized) { setTimeout(() => { initializeApp(user); window.appInitialized = true; }, 100); }
-      } else { loginContainer.style.display = 'flex'; appWrapper.style.display = 'none'; }
-    });
+    // 班表是原始主頁。只在同一帳號第一次開啟訓練時建立 iframe。
+    (() => {
+      const dock = document.getElementById('occ-dock');
+      const tabs = Array.from(dock.querySelectorAll('[role="tab"]'));
+      const panel = document.getElementById('occ-training-panel');
+      const status = document.getElementById('occ-training-status');
+      const message = document.getElementById('occ-training-message');
+      const retry = document.getElementById('occ-training-retry');
+      const shiftMain = appWrapper.querySelector('main');
+      const origin = location.origin;
+      let uid = null, frame = null, child = null, timer = 0, sending = null;
+      const trainingActive = () => dock.dataset.system === 'training';
+      const shiftOverlays = ['overlay','logout-confirm','noteModal','confirmModal','listingsSection']
+        .map(id => document.getElementById(id));
+
+      // 訓練後端若只接受工作站專案，使用具名 Firebase App，班表登入不受影響。
+      // 不轉送班表密碼，工作站憑證僅留在這次開啟的頁面，不寫入本機儲存空間。
+      const login = document.getElementById('occ-training-login');
+      const form = document.getElementById('occ-workstation-form');
+      const email = document.getElementById('occ-ws-email');
+      const password = document.getElementById('occ-ws-password');
+      const feedback = document.getElementById('occ-ws-error');
+      const submit = form.querySelector('button');
+      let workAuth = null, workMode = false;
+      function showWorkLogin(reason) {
+        clearTimeout(timer);
+        setStatus('');
+        if (!workMode) email.value = auth.currentUser?.email || '';
+        workMode = true;
+        login.hidden = false;
+        frame.inert = true;
+        password.value = '';
+        feedback.textContent = reason || '';
+        login.scrollTop = 0;
+      }
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!uid || submit.disabled || !workMode) return;
+        const owner = uid;
+        submit.disabled = true;
+        submit.textContent = '正在確認身分…';
+        feedback.textContent = '';
+        try {
+          if (!workAuth) {
+            const secondary = firebase.initializeApp({
+              "apiKey": "AIzaSyCdoy7wQuUAINUMya2PQSkOtdBpfJRp4zQ",
+              "authDomain": "tpe-airport.firebaseapp.com",
+              "projectId": "tpe-airport",
+              "appId": "1:548219794000:web:7f0b854ec3db95e240d755"
+            }, 'occ-training-workstation');
+            workAuth = secondary.auth();
+            workAuth.onIdTokenChanged(user => {
+              if (user && workMode && login.hidden && uid) sendToken();
+            });
+          }
+          const pass = password.value;
+          password.value = '';
+          await workAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+          if (owner !== uid) return;
+          await workAuth.signInWithEmailAndPassword(email.value.trim(), pass);
+          if (owner !== uid) { await workAuth.signOut(); return; }
+          login.hidden = true;
+          setStatus('正在同步訓練管理資料…');
+          await sendToken();
+        } catch (error) {
+          const errors = {
+            'auth/too-many-requests':'嘗試次數過多，請稍後再試。',
+            'auth/network-request-failed':'無法連線，請檢查網路後再試。',
+            'auth/user-disabled':'此工作站帳號已停用，請洽管理人員。',
+            'auth/invalid-email':'請確認電子郵件格式。',
+            'auth/unauthorized-domain':'請聯繫管理人員確認工作站的登入網域設定。'
+          };
+          feedback.textContent = errors[error.code] || '登入失敗，請確認 OCC 工作站的電子郵件與密碼。';
+        } finally {
+          password.value = '';
+          submit.disabled = false;
+          submit.textContent = '登入訓練管理';
+        }
+      });
+
+      // 彈出選單、行程備註、日期明細和軟鍵盤都要優先操作。
+      function updateDock() {
+        const viewport = window.visualViewport;
+        const keyboard = viewport && viewport.scale === 1 && innerHeight - viewport.height > 140;
+        const blocked = trainingActive()
+          ? child?.body.classList.contains('nav-open') || child?.getElementById('dayDialog')?.open
+          : shiftOverlays.some(el => el.style.display && el.style.display !== 'none');
+        dock.classList.toggle('is-obscured', Boolean(blocked || keyboard));
+      }
+      const shiftObserver = new MutationObserver(updateDock);
+      const trainingObserver = new MutationObserver(updateDock);
+      shiftOverlays.forEach(el => shiftObserver.observe(el, { attributeFilter: ['style'] }));
+      function syncInsets() {
+        // iOS 的安全區取自主視窗，避免 iframe 內讀到 0。
+        child?.documentElement.style.setProperty('--occ-dock-space', getComputedStyle(shiftMain).scrollPaddingBottom);
+        updateDock();
+      }
+      window.addEventListener('resize', syncInsets);
+      window.visualViewport?.addEventListener('resize', updateDock);
+
+      function setStatus(text, failed = false) {
+        status.hidden = !text;
+        status.classList.toggle('is-loading', Boolean(text && !failed));
+        message.textContent = text;
+        retry.hidden = !failed;
+        if (frame) frame.inert = Boolean(text) || !login.hidden;
+      }
+      function post(data) {
+        if (frame && child && frame.contentDocument === child) {
+          frame.contentWindow.postMessage(data, origin);
+        }
+      }
+      function removeTraining() {
+        clearTimeout(timer);
+        trainingObserver.disconnect();
+        post({type: 'occ-training:logout'});
+        frame?.remove();
+        login.hidden = true;
+        form.reset();
+        frame = null;
+        child = null;
+        sending = null;
+        setStatus('');
+      }
+      function mountTraining() {
+        removeTraining();
+        if (origin === 'null') {
+          setStatus('請從已部署的 OCC 班表 App 開啟訓練管理。', true);
+          return;
+        }
+        frame = document.createElement('iframe');
+        frame.id = 'occ-training-frame';
+        frame.title = 'OCC 訓練管理';
+        frame.addEventListener('load', event => {
+          if (frame !== event.currentTarget || child) return;
+          if (!frame.contentDocument?.getElementById('bootScreen')) {
+            clearTimeout(timer);
+            setStatus('找不到訓練管理頁面，請確認兩個系統的 HTML 已部署在同一層資料夾。', true);
+          }
+        });
+        frame.src = './occ-training.html?v=20261215-shift1';
+        setStatus('正在開啟訓練管理…');
+        panel.appendChild(frame);
+        timer = setTimeout(() => {
+          setStatus('訓練管理載入逾時，請確認網路連線或稍後再試。', true);
+        }, 25000);
+      }
+      retry.addEventListener('click', mountTraining);
+
+      // 沿用訓練管理的身分驗證介面。憑證只傳給提出要求的同來源子頁。
+      async function sendToken(refresh = false) {
+        const owner = uid;
+        const user = workMode ? workAuth?.currentUser : auth.currentUser;
+        const target = child;
+        if (!target || !owner || !login.hidden || !user || auth.currentUser?.uid !== owner || sending === target) return;
+        sending = target;
+        try {
+          const idToken = await user.getIdToken(refresh);
+          if (child !== target || owner !== uid || auth.currentUser?.uid !== owner || !login.hidden) return;
+          post({type: 'occ-training:auth', idToken});
+          clearTimeout(timer);
+          setStatus('');
+        } catch (error) {
+          if (child === target && !status.hidden) {
+            clearTimeout(timer);
+            setStatus('無法確認登入身分，請檢查網路連線後重試。', true);
+          }
+        } finally {
+          if (sending === target) sending = null;
+        }
+      }
+      window.addEventListener('message', event => {
+        if (!frame || !uid || event.source !== frame.contentWindow || event.origin !== origin) return;
+        if (event.data?.type === 'occ-training:workstation-required' && child && child === frame.contentDocument) {
+          const again = workMode;
+          showWorkLogin(again ? (event.data.unmapped
+            ? '學員名單尚未對應這個工作站帳號，請洽訓練組確認電子郵件。'
+            : '訓練系統無法驗證這個工作站帳號，請洽管理人員。') : '');
+          if (again && workAuth?.currentUser) workAuth.signOut().catch(() => {});
+          return;
+        }
+        if (event.data?.type !== 'occ-training:request-token') return;
+        const doc = frame.contentDocument;
+        if (!doc?.getElementById('bootScreen') || !doc.getElementById('dayDialog')) return;
+        if (child !== doc) {
+          child = doc;
+          trainingObserver.disconnect();
+          trainingObserver.observe(doc.body, { attributeFilter: ['class'] });
+          trainingObserver.observe(doc.getElementById('dayDialog'), { attributeFilter: ['open'] });
+          doc.documentElement.classList.add('occ-shift-embed');
+          syncInsets();
+        }
+        setStatus(workMode ? '正在確認工作站登入身分…' : '正在確認班表登入身分…');
+        clearTimeout(timer);
+        timer = setTimeout(() => setStatus('登入驗證逾時，請稍後再試。', true), 25000);
+        post({ type: 'occ-training:visibility', active: trainingActive() });
+        sendToken(event.data.refresh === true);
+      });
+      auth.onIdTokenChanged(user => {
+        if (user && user.uid === uid && child) sendToken();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && trainingActive()) sendToken();
+      });
+
+      function selectSystem(name) {
+        const training = name === 'training';
+        dock.dataset.system = name;
+        tabs.forEach(tab => {
+          const selected = tab.dataset.system === name;
+          tab.setAttribute('aria-selected', String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        });
+        if (!training) password.value = '';
+        document.body.classList.toggle('occ-in-training', training);
+        appWrapper.toggleAttribute('inert', training);
+        appWrapper.setAttribute('aria-hidden', String(training));
+        panel.toggleAttribute('inert', !training);
+        panel.setAttribute('aria-hidden', String(!training));
+        if (training && !frame) mountTraining();
+        else if (training && child && status.hidden) sendToken();
+        post({ type: 'occ-training:visibility', active: training });
+        updateDock();
+      }
+      dock.addEventListener('click', event => {
+        const tab = event.target.closest('[role="tab"]');
+        if (tab && uid && tab.dataset.system !== dock.dataset.system) selectSystem(tab.dataset.system);
+      });
+      dock.addEventListener('keydown', event => {
+        if (!uid || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : Number(!trainingActive());
+        tabs[index].focus({preventScroll:true});
+        tabs[index].click();
+      });
+
+      auth.onAuthStateChanged(user => {
+        if (uid && uid !== user?.uid) {
+          // 班表的註記、通知監聽與表單綁定原使用者，換帳號時一起清除。
+          uid = null;
+          dock.hidden = true;
+          removeTraining();
+          shiftOverlays.forEach(el => el.style.display = 'none');
+          if (workAuth) workAuth.signOut().catch(() => {});
+          appWrapper.style.display = 'none';
+          location.reload();
+          return;
+        }
+        if (uid) return;
+        loginContainer.style.display = user ? 'none' : 'flex';
+        appWrapper.style.display = user ? 'flex' : 'none';
+        dock.hidden = !user;
+        if (!user) return;
+        uid = user.uid;
+        selectSystem('shift');
+        initializeApp(user);
+      });
+    })();
 
     loginForm.addEventListener('submit', e => {
       e.preventDefault(); const email = loginForm['email'].value; const password = loginForm['password'].value;
@@ -2671,71 +3131,6 @@
         }
       }
 
-      function renderOJT() {
-        const ojtContent = document.getElementById('ojtContent');
-        const year = state.currentDate.getFullYear();
-        const month = state.currentDate.getMonth() + 1;
-        const fileKey = `${year}-${month}`;
-        let monthInfo;
-        
-        if (year === 2026 && month === 5) {
-            monthInfo = { label: '115/05', year: 2026, month: 5, isStatic: true };
-        } else if (SPREADSHEET_IDS[fileKey]) {
-            monthInfo = { label: `${year - 1911}/${String(month).padStart(2, '0')}`, year: year, month: month, isStatic: false };
-        } else {
-            ojtContent.innerHTML = '<p style="text-align:center; color:#888;">該月份尚無 OJT 資料。</p>';
-            return;
-        }
-        
-        loadAndRenderOJT(monthInfo, ojtContent);
-      }
-
-      async function loadAndRenderOJT(monthInfo, ojtContent) {
-        if (monthInfo.isStatic) {
-          // 靜態資料（五月）
-          const data = ojtData.find(d => d.monthLabel === monthInfo.label);
-          if (data) renderOJTSessions(data, ojtContent);
-          else ojtContent.innerHTML = '<p>找不到該月份的 OJT 資料。</p>';
-        } else {
-          // 動態 fetch（六月起）
-          ojtContent.innerHTML = '<p style="text-align:center; color:#888;">載入中...</p>';
-          const data = await fetchOjtFromSheet(monthInfo.year, monthInfo.month);
-          if (data && data.sessions.length > 0) {
-            renderOJTSessions(data, ojtContent);
-          } else {
-            ojtContent.innerHTML = '<p style="text-align:center; color:#888;">該月份尚無 OJT 資料。</p>';
-          }
-        }
-      }
-
-      function renderOJTSessions(data, ojtContent) {
-        if (!data) return;
-        let html = '';
-        data.sessions.forEach(session => {
-          let tagsHtml = '';
-          session.trainees.forEach(trainee => {
-            const myName = state.loggedInUserName ? getDisplayName(state.loggedInUserName) : '';
-            const isMe = (trainee === myName || trainee === state.loggedInUserName);
-            const tagClass = isMe ? 'ojt-tag ojt-tag-mine' : 'ojt-tag';
-            tagsHtml += `<span class="${tagClass}">${trainee}</span>`;
-          });
-          html += `
-        <div class="ojt-card">
-          <div class="ojt-datetime">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-            <span>${session.datetime}</span>
-          </div>
-          <div class="ojt-trainees">
-            <div class="ojt-trainees-title">受訓名單：</div>
-            <div class="ojt-trainees-list">${tagsHtml}</div>
-          </div>
-        </div>
-      `;
-        });
-        ojtContent.innerHTML = html;
-      }
-
-
       function getShiftConfig(year, month) {
         if (year === 2027 && month >= 1 && month <= 3) {
           // 116 年 1-3 月：實體 K 欄已刪除，共 22 席 C:X。
@@ -2854,8 +3249,6 @@
           renderAllViews(state.cachedData[fileKey]); 
           if (state.currentPage === 'matchZone') {
             renderMatchZone();
-          } else if (state.currentPage === 'ojtZone') {
-            renderOJT();
           }
           return; 
         }
@@ -2866,7 +3259,6 @@
           state.cachedData[fileKey] = lsData;
           renderAllViews(lsData);
           if (state.currentPage === 'matchZone') { renderMatchZone(); }
-          else if (state.currentPage === 'ojtZone') { renderOJT(); }
           // 背景靜默更新最新資料
           silentRefresh(fileKey, spreadsheetId, sheetName, year, month);
           return;
@@ -2895,8 +3287,6 @@
           renderAllViews(data); 
           if (state.currentPage === 'matchZone') {
             renderMatchZone();
-          } else if (state.currentPage === 'ojtZone') {
-            renderOJT();
           }
 
           // OJT 資料在背景到達後，補充刷新個人行事曆（加上 OJT 標記）
@@ -2934,7 +3324,6 @@
             if (currentKey4 === fileKey) {
               renderAllViews(data);
               if (state.currentPage === 'matchZone') { renderMatchZone(); }
-              else if (state.currentPage === 'ojtZone') { renderOJT(); }
             }
           }
           if (month >= 6) {
@@ -3373,7 +3762,7 @@
         try { const user = auth.currentUser; if (!user) throw new Error("使用者未登入。"); const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword); await user.reauthenticateWithCredential(credential); await user.updatePassword(newPassword); showMessage('success', '密碼已成功更新！', msgContainer); DOMElements.changePasswordForm.reset(); } catch (error) { showMessage('error', `更換密碼失敗：<br>${error.message}`, msgContainer); } finally { btn.disabled = false; btn.textContent = '確認更換'; }
       }
 
-      function switchPage(pageName) { state.currentPage = pageName; DOMElements.pages.forEach(p => p.classList.remove('active')); document.getElementById(pageName).classList.add('active'); DOMElements.sidebarNav.querySelectorAll('a').forEach(a => a.classList.remove('active')); DOMElements.sidebarNav.querySelector(`[data-page="${pageName}"]`).classList.add('active'); DOMElements.viewSelectors.forEach(nav => nav.style.display = 'none'); if (pageName === 'home') { DOMElements.homeViewSelector.style.display = 'flex'; switchView('personalCalendarView', DOMElements.homeViewSelector); } else if (pageName === 'ojtZone') { renderOJT(); } else if (pageName === 'shiftZone') { DOMElements.shiftZoneViewSelector.style.display = 'flex'; switchView('shiftChangeView', DOMElements.shiftZoneViewSelector); } else if (pageName === 'matchZone') { DOMElements.matchZoneViewSelector.style.display = 'flex'; switchView('boardView', DOMElements.matchZoneViewSelector); renderMatchZone(); } closeSidebar(); }
+      function switchPage(pageName) { state.currentPage = pageName; DOMElements.pages.forEach(p => p.classList.remove('active')); document.getElementById(pageName).classList.add('active'); DOMElements.sidebarNav.querySelectorAll('a').forEach(a => a.classList.remove('active')); DOMElements.sidebarNav.querySelector(`[data-page="${pageName}"]`).classList.add('active'); DOMElements.viewSelectors.forEach(nav => nav.style.display = 'none'); if (pageName === 'home') { DOMElements.homeViewSelector.style.display = 'flex'; switchView('personalCalendarView', DOMElements.homeViewSelector); } else if (pageName === 'shiftZone') { DOMElements.shiftZoneViewSelector.style.display = 'flex'; switchView('shiftChangeView', DOMElements.shiftZoneViewSelector); } else if (pageName === 'matchZone') { DOMElements.matchZoneViewSelector.style.display = 'flex'; switchView('boardView', DOMElements.matchZoneViewSelector); renderMatchZone(); } closeSidebar(); }
       function switchView(viewName, viewSelector) { 
         if (!viewSelector) return; 
         const currentPageDiv = document.querySelector('.page.active'); 
