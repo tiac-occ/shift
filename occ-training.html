@@ -90,7 +90,7 @@ main,.user-chip,.toast{overflow-wrap:anywhere}
 .boot-panel h2{font-size:20px}
 .boot-panel p{margin:9px 0 0;color:var(--muted);font-size:15px;text-wrap:pretty;overflow-wrap:anywhere}
 .boot-panel .loading,.boot-panel .primary{margin-top:22px}
-.boot-panel:has(.primary:not(.hidden)) .loading{display:none}
+.boot-panel:has(.primary:not(.hidden):not([hidden])) .loading{display:none}
 .loading-card{display:flex;justify-content:center;gap:16px;align-items:center;min-height:180px}
 .toast{position:fixed;right:22px;bottom:max(22px,env(safe-area-inset-bottom));z-index:100;background:#183948;color:#fff;padding:13px 19px;border-radius:9px;box-shadow:0 8px 30px #15273129;max-width:min(400px,calc(100vw - 44px));font-size:15px}
 .layout{display:grid;grid-template-columns:var(--aside) minmax(0,1fr);min-height:100vh;min-height:100dvh}
@@ -966,6 +966,7 @@ async function initFromHost(isRetry = false) {
   const titleEl = document.getElementById('bootTitle');
   const msgEl = document.getElementById('bootMsg');
   const retryBtn = document.getElementById('bootRetry');
+  retryBtn.textContent = '重新載入';
 
   screen.classList.remove('hidden');
   appEl.classList.add('hidden');
@@ -1017,16 +1018,18 @@ async function initFromHost(isRetry = false) {
     if (window.parent !== window) window.parent.postMessage({ type: 'occ-training:ready' }, targetOrigin);
   } catch (e) {
     if(requestId!==navigationId)return;
-    const unmapped = /找不到與.*對應的學員資料/.test(errText(e));
-    if (inShiftApp && !APP.publicEmployeeId &&
-        (unmapped || /Firebase 驗證失敗|請重新登入 OCC 工作站|INVALID_ID_TOKEN|PROJECT_NUMBER_MISMATCH/i.test(errText(e)))) {
-      retryRequested = true;
-      window.parent.postMessage({type:'occ-training:workstation-required', unmapped}, targetOrigin);
-      return;
-    }
     titleEl.textContent = '無法載入訓練管理系統';
     if(APP.publicEmployeeId)$id('bootPublic').hidden=false;
-    msgEl.textContent = errText(e);
+    const problem = errText(e);
+    if (inShiftApp && problem.includes('[OCC_SHIFT_VERIFY_')) {
+      msgEl.textContent = '訓練後端仍是舊版，請管理者更新 OccShiftAuth.gs 並重新部署原網頁應用程式。';
+    } else if (inShiftApp && /Firebase 驗證失敗|請重新登入 OCC 工作站|INVALID_ID_TOKEN|PROJECT_NUMBER_MISMATCH/i.test(problem)) {
+      msgEl.textContent = '訓練後端尚未接受班表身分。請重新載入，若仍無法使用，請管理者確認訓練用 Apps Script 的部署版本及專案設定。';
+    } else if (inShiftApp && /找不到與.*對應的學員資料/.test(problem)) {
+      msgEl.textContent = '找不到對應的學員。請訓練組核對「學員名單」中「工作站Email」是否與班表登入信箱一致。';
+    } else {
+      msgEl.textContent = problem;
+    }
     retryBtn.classList.remove('hidden');
     if (window.parent !== window) window.parent.postMessage({ type: 'occ-training:ready' }, targetOrigin);
   }
@@ -1126,9 +1129,6 @@ const navigation = [
     ['home','個人訓練總覽'],['calendar','訓練行事曆'],['registration','課程報名與請假','registration','報名、取消報名與請假']
   ]},
   {title:'課後評量',items:[['feedback','課程回饋'],['satisfaction','滿意度填寫']]},
-  {title:'主管查詢',cap:'supervisor',items:[
-    ['supRecords','人員訓練紀錄','users'],['supCerts','人員持證查詢','certs']
-  ]},
   {title:'管理者功能',cap:'admin',items:[
     ['adminTrainingReport','訓練紀錄報表','chart'],['adminCertReport','持證紀錄報表','certs'],
     ['certApplyAdmin','證照申請審核','registration'],['registrationReport','報名與請假報表','list'],
@@ -1143,7 +1143,7 @@ const detailPages = [
     ['records','訓練紀錄'],['certs','持證查詢'],['certApply','證照申請與補登'],['teaching','授課紀錄']
   ]}
 ];
-const navItems=Object.fromEntries([...navigation,...detailPages].flatMap(g=>g.items.map(([id,label,mark=id,title=label])=>[id,{label,mark,title,section:g.title}])));
+const navItems=Object.fromEntries([...navigation,...detailPages].flatMap(g=>g.items.map(([id,label,mark=id,title=label])=>[id,{label,mark,title,section:g.title,cap:g.cap}])));
 function navBtn(id){
   const item=navItems[id], selected=APP.current===id;
   return `<button type="button" class="nav-btn${selected?' active':''}" data-module="${id}" ${selected?'aria-current="page"':''} title="${item.title}" onclick="showModule('${id}')">${icon(item.mark)}<span>${item.label}</span></button>`;
@@ -1226,7 +1226,9 @@ function busy(title,message){
 let navigationId=0;
 async function showModule(id,refresh=false){
   stopOjtCarousel();
-  if(id==='noticeImage'&&!APP.cap.admin)id='home';
+  // 只開啟已登記且符合角色的頁面，先核對再讀取報表。
+  const item=Object.prototype.hasOwnProperty.call(navItems,id) ? navItems[id] : null;
+  if(!item || (item.cap && !APP.cap[item.cap]))id='home';
   if(id!=='courseQuery'&&id!=='noticeImage')APP.courseQueryData=null;
   if(APP.current!==id&&id==='courseQuery')APP.queryFilter=null;
   if(APP.mode==='public')id='calendar';
@@ -1244,8 +1246,8 @@ async function showModule(id,refresh=false){
   const map={
     home:renderHome, calendar:renderCalendar, courseQuery:renderCourseQuery, records:renderRecords, certs:renderCerts,
     certApply:renderCertApply, teaching:renderTeaching, registration:renderRegistration,
-    feedback:renderFeedback, satisfaction:renderSatisfaction, supRecords:renderSupRecords,
-    supCerts:renderSupCerts, adminTrainingReport:renderAdminTrainingReport,
+    feedback:renderFeedback, satisfaction:renderSatisfaction,
+    adminTrainingReport:renderAdminTrainingReport,
     adminCertReport:renderAdminCertReport, certApplyAdmin:renderCertApplyAdmin,
     registrationReport:renderRegistrationReport, satReport:renderSatReport,
     feedbackReport:renderFeedbackReport, noticeImage:renderNoticeImage,
@@ -1268,7 +1270,7 @@ async function showModule(id,refresh=false){
       certApply:['getCertificateApplicationData','證照清單與個人申請紀錄'],
       certAdmin:['getCertificateApplicationAdminData','證照申請與異動紀錄']
     };
-    const key=['supRecords','supCerts','adminTrainingReport','adminCertReport'].includes(id)?'supervisor':
+    const key=['adminTrainingReport','adminCertReport'].includes(id)?'supervisor':
       ['registrationReport','satReport','feedbackReport','permissions'].includes(id)?'admin':
       id==='certApply'?'certApply':id==='certApplyAdmin'?'certAdmin':'';
     if(key&&!APP[key]){
@@ -1871,7 +1873,7 @@ function renderCertApplyAdmin(){
   document.getElementById('main').innerHTML=pageTitle('證照申請審核','核對新增、補登或刪除申請。完成刪除登錄後，該證照才會從持證查詢移除。')+`<div class="metrics"><div class="metric"><div class="k">新增／補登待處理</div><div class="v">${pending}</div></div><div class="metric"><div class="k">刪除待處理</div><div class="v">${pendingDelete}</div></div><div class="metric"><div class="k">已登錄</div><div class="v">${done}</div></div><div class="metric"><div class="k">已取消</div><div class="v">${cancelled+dels.filter(x=>x.status==='已取消刪除').length}</div></div></div><div class="card"><h3 style="margin-top:0;color:var(--text)">新增／補登申請</h3>${certApplicationTable(apps,true)}</div><div class="card"><h3 style="margin-top:0;color:var(--text)">證照刪除申請</h3>${certDeletionAdminTable(dels)}</div><div class="card"><h3 style="margin-top:0;color:var(--text)">申請／修改／取消／刪除紀錄</h3>${historyRows}</div>`;
 }
 async function markCertRegistered(id,btn){if(!confirm('確認此筆證照資料已完成管理者審核並登錄嗎？'))return;const old=btn.textContent;btn.disabled=true;btn.textContent='處理中…';try{const res=(await api('markCertificateApplicationRegistered',{applicationId:id})).data;APP.certAdmin=(await api('getCertificateApplicationAdminData')).data;APP.certApply=null;APP.supervisor=null;renderCertApplyAdmin();toast(res.message||'已登錄')}catch(e){btn.disabled=false;btn.textContent=old;alert(errText(e))}}
-async function markCertDeletionRegistered(id,btn){if(!confirm('確認此筆證照刪除已完成管理者登錄嗎？確認後該證照才會從使用者、主管及管理者的持證查詢中移除。'))return;const old=btn.textContent;btn.disabled=true;btn.textContent='處理中…';try{const res=(await api('markCertificateDeletionRegistered',{deletionId:id})).data;APP.certAdmin=(await api('getCertificateApplicationAdminData')).data;APP.certApply=null;APP.supervisor=null;renderCertApplyAdmin();toast(res.message||'已完成證照刪除')}catch(e){btn.disabled=false;btn.textContent=old;alert(errText(e))}}
+async function markCertDeletionRegistered(id,btn){if(!confirm('確認此筆證照刪除已完成管理者登錄嗎？確認後，該證照會從個人持證查詢及管理者的持證紀錄報表中移除。'))return;const old=btn.textContent;btn.disabled=true;btn.textContent='處理中…';try{const res=(await api('markCertificateDeletionRegistered',{deletionId:id})).data;APP.certAdmin=(await api('getCertificateApplicationAdminData')).data;APP.certApply=null;APP.supervisor=null;renderCertApplyAdmin();toast(res.message||'已完成證照刪除')}catch(e){btn.disabled=false;btn.textContent=old;alert(errText(e))}}
 
 
 
@@ -2199,14 +2201,7 @@ async function submitSat(){
   try{const wasEdit=!!APP.satEdit,res=(await api('saveSatisfaction',p)).data;if(res&&Array.isArray(res.satisfaction))APP.boot.satisfaction=res.satisfaction;toast(wasEdit?'滿意度已修改':'滿意度已送出');APP.satEdit=null;renderSatisfaction()}catch(e){alert(errText(e))}
 }
 
-/* ====== 主管 & 管理者報表 ====== */
-function peopleOptions(){return (APP.supervisor?.people||[]).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}｜${esc(p.employeeId)}</option>`).join('')}
-function renderSupRecords(){if(!APP.cap.supervisor)return showModule('home');document.getElementById('main').innerHTML=pageTitle('訓練紀錄查詢','可依姓名查詢個人紀錄，或切換至全體人員。')+`<div class="card"><div class="toolbar"><div class="segment"><button id="srOne" class="active" onclick="setSupMode('records','one')">特定人員</button><button id="srAll" onclick="setSupMode('records','all')">全體</button></div><select aria-label="選擇人員" id="srPerson" onchange="updateSupRecords()">${peopleOptions()}</select>${searchField('srSearch','搜尋姓名／課程／講師','updateSupRecords()')}</div><div id="srBody"></div></div>`;window.srMode='one';updateSupRecords()}
-function setSupMode(kind,mode){if(kind==='records'){window.srMode=mode;document.getElementById('srOne').classList.toggle('active',mode==='one');document.getElementById('srAll').classList.toggle('active',mode==='all');document.getElementById('srPerson').classList.toggle('hidden',mode==='all');updateSupRecords()}else{window.scMode=mode;document.getElementById('scOne').classList.toggle('active',mode==='one');document.getElementById('scAll').classList.toggle('active',mode==='all');document.getElementById('scPerson').classList.toggle('hidden',mode==='all');updateSupCerts()}}
-function updateSupRecords(){const q=(document.getElementById('srSearch')?.value||'').toLowerCase(),name=document.getElementById('srPerson')?.value;let rs=[...(APP.supervisor?.trainingRecords||[])];if(window.srMode==='one')rs=rs.filter(r=>r.name===name);if(q)rs=rs.filter(r=>`${r.name} ${r.courseName} ${r.instructor}`.toLowerCase().includes(q));document.getElementById('srBody').innerHTML=recordTable(rs,window.srMode==='all')}
-function renderSupCerts(){if(!APP.cap.supervisor)return showModule('home');document.getElementById('main').innerHTML=pageTitle('持證查詢','可依姓名查詢個人紀錄，或切換至全體人員。')+`<div class="card"><div class="toolbar"><div class="segment"><button id="scOne" class="active" onclick="setSupMode('certs','one')">特定人員</button><button id="scAll" onclick="setSupMode('certs','all')">全體</button></div><select aria-label="選擇人員" id="scPerson" onchange="updateSupCerts()">${peopleOptions()}</select>${searchField('scSearch','搜尋姓名／證照／資格','updateSupCerts()')}</div><div id="scBody"></div></div>`;window.scMode='one';updateSupCerts()}
-function updateSupCerts(){const q=(document.getElementById('scSearch')?.value||'').toLowerCase(),name=document.getElementById('scPerson')?.value;let rs=[...(APP.supervisor?.certificates||[])];if(window.scMode==='one')rs=rs.filter(r=>r.name===name);if(q)rs=rs.filter(r=>`${r.name} ${r.courseName} ${r.competency} ${r.period}`.toLowerCase().includes(q));document.getElementById('scBody').innerHTML=certTable(rs,window.scMode==='all')}
-
+/* ====== 管理者報表 ====== */
 function renderAdminTrainingReport(){if(!APP.cap.admin)return showModule('home');document.getElementById('main').innerHTML=pageTitle('訓練紀錄報表','資料來源：人工維護的「受訓紀錄」。')+`<div class="card"><div class="toolbar">${searchField('atrQ','搜尋姓名／課程／講師／類別','filterAdminTrainingReport()')}<button class="download-btn" onclick="exportTraining()">${icon("download")}下載 CSV</button></div><div id="atrBody"></div></div>`;filterAdminTrainingReport()}
 function filterAdminTrainingReport(){const q=(document.getElementById('atrQ')?.value||'').toLowerCase();let rows=[...(APP.supervisor?.trainingRecords||[])];if(q)rows=rows.filter(r=>`${r.name} ${r.courseName} ${r.instructor} ${r.category} ${r.status}`.toLowerCase().includes(q));document.getElementById('atrBody').innerHTML=recordTable(rows,true)}
 function renderAdminCertReport(){if(!APP.cap.admin)return showModule('home');document.getElementById('main').innerHTML=pageTitle('持證紀錄報表','資料來源：主資料＋網站已登錄證照；證照刪除須經管理者完成刪除登錄後才會從報表移除。')+`<div class="card"><div class="toolbar">${searchField('acrQ','搜尋姓名／證照／資格／類別','filterAdminCertReport()')}<button class="download-btn" onclick="exportCerts()">${icon("download")}下載 CSV</button></div><div id="acrBody"></div></div>`;filterAdminCertReport()}
@@ -2234,7 +2229,7 @@ function exportFeedback(){const a=APP.admin?.feedback||[];csv('OCC_課程回饋.
 function exportSat(){const a=APP.admin?.satisfaction||[];csv('OCC_滿意度.csv',[['員工編號','姓名','課程日期','課程','整體','講師','內容','教材','補充意見','原始送出時間','最後修改時間'],...a.map(r=>[r.employeeId,r.name,r.courseDate,r.courseName,r.overall,r.instructor,r.content,r.material,r.comment,r.originalAt,r.updatedAt])])}
 function exportPerm(){const a=APP.admin?.permissions||[];csv('OCC_權限設定.csv',[['員工編號','姓名','權限','最後更新時間','更新者'],...a.map(r=>[r.employeeId,r.name,r.role,r.updatedAt,r.updatedBy])])}
 
-function renderPermissions(){if(APP.current!=='permissions')return;if(!APP.cap.admin)return showModule('home');const a=APP.admin?.permissions||[];document.getElementById('main').innerHTML=pageTitle('管理權限設定','管理者可設定使用者／主管／管理者；管理者同時具有主管功能。')+`<div class="card"><div class="toolbar"><span class="report-pill">共 ${a.length} 筆</span><button class="download-btn" onclick="exportPerm()">${icon("download")}下載 CSV</button></div><div class="table-wrap"><table><thead><tr><th>姓名</th><th>員工編號</th><th>目前權限</th><th>最後更新</th><th>更新者</th></tr></thead><tbody>${a.map(x=>`<tr><td data-label="姓名">${esc(x.name)}</td><td data-label="員工編號">${esc(x.employeeId)}</td><td data-label="目前權限"><select class="perm-select" aria-label="${esc(x.name)}的權限" onchange="changePermission('${esc(x.employeeId)}',this.value,this)"><option value="使用者" ${x.role==='使用者'?'selected':''}>使用者</option><option value="主管" ${x.role==='主管'?'selected':''}>主管</option><option value="管理者" ${x.role==='管理者'?'selected':''}>管理者</option></select></td><td data-label="最後更新">${esc(x.updatedAt||'')}</td><td data-label="更新者">${esc(x.updatedBy||'')}</td></tr>`).join('')}</tbody></table></div></div>`}
+function renderPermissions(){if(APP.current!=='permissions')return;if(!APP.cap.admin)return showModule('home');const a=APP.admin?.permissions||[];document.getElementById('main').innerHTML=pageTitle('管理權限設定','可將同仁設為使用者、主管或管理者。只有管理者的選單會顯示管理者功能。')+`<div class="card"><div class="toolbar"><span class="report-pill">共 ${a.length} 筆</span><button class="download-btn" onclick="exportPerm()">${icon("download")}下載 CSV</button></div><div class="table-wrap"><table><thead><tr><th>姓名</th><th>員工編號</th><th>目前權限</th><th>最後更新</th><th>更新者</th></tr></thead><tbody>${a.map(x=>`<tr><td data-label="姓名">${esc(x.name)}</td><td data-label="員工編號">${esc(x.employeeId)}</td><td data-label="目前權限"><select class="perm-select" aria-label="${esc(x.name)}的權限" onchange="changePermission('${esc(x.employeeId)}',this.value,this)"><option value="使用者" ${x.role==='使用者'?'selected':''}>使用者</option><option value="主管" ${x.role==='主管'?'selected':''}>主管</option><option value="管理者" ${x.role==='管理者'?'selected':''}>管理者</option></select></td><td data-label="最後更新">${esc(x.updatedAt||'')}</td><td data-label="更新者">${esc(x.updatedBy||'')}</td></tr>`).join('')}</tbody></table></div></div>`}
 async function changePermission(target,role,el){
   const old=APP.admin.permissions.find(x=>x.employeeId===target)?.role||'使用者';if(!confirm(`確定將權限改為「${role}」？`)){el.value=old;return}
   try{const res=(await api('updatePermission',{targetEmployeeId:target,role})).data;if(res&&Array.isArray(res.permissions))APP.admin.permissions=res.permissions;else{const x=APP.admin.permissions.find(x=>x.employeeId===target);if(x)x.role=role}toast('權限已更新');renderPermissions()}catch(e){el.value=old;alert(errText(e))}
