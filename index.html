@@ -1901,10 +1901,7 @@
       visibility: hidden;
       pointer-events: none;
     }
-    /* 班表一路捲到視窗底端。只在內容末尾留出空間，讓最後一列可捲至切換列上方。 */
-    #content-wrapper > .header { flex: 0 0 auto; }
     #content-wrapper > main {
-      flex: 1 1 0;
       min-height: 0;
       padding-bottom: var(--occ-dock-space);
       scroll-padding-bottom: var(--occ-dock-space);
@@ -1959,11 +1956,10 @@
       cursor: pointer;
     }
 
-    /* 半透明玻璃外框、內緣高光與可滑動的作用中底色 */
+    /* 底部系統切換。圖示與文字共用墨色，淡灰底滑到目前分頁。 */
     #occ-dock {
-      --rim: 6px;
-      --selected: #3e4b5c;
-      --tint: 48, 65, 88;
+      --rim: 4px;
+      --selected: rgba(16, 20, 26, .078);
       position: fixed;
       left: 50%;
       bottom: var(--occ-dock-y);
@@ -1973,14 +1969,15 @@
       box-sizing: border-box;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      width: min(302px, calc(100% - 32px));
+      width: min(248px, calc(100% - 32px));
       height: var(--occ-dock-h);
       padding: var(--rim);
-      border: 1px solid rgba(255,255,255,.94);
+      border: 1px solid rgba(255, 255, 255, .80);
+      border-bottom-color: rgba(255, 255, 255, .44);
       border-radius: 999px;
-      background: linear-gradient(160deg,rgba(255,255,255,.96),rgba(233,240,245,.94));
-      box-shadow: 0 12px 32px -5px rgba(23,43,61,.21), 0 3px 8px rgba(25,46,63,.10),
-                  0 0 0 .7px rgba(62,81,99,.10), inset 0 1px 2px white, inset 0 -2px 5px #aec2d238;
+      background: rgba(251, 252, 253, .90);
+      box-shadow: 0 5px 18px rgba(26, 36, 48, .09), 0 1px 4px rgba(26, 36, 48, .045),
+                  inset 0 1px 1px rgba(255, 255, 255, .52), inset 0 -1px 2px rgba(38, 54, 66, .045);
       -webkit-tap-highlight-color: transparent;
       -webkit-user-select: none;
       user-select: none;
@@ -1988,68 +1985,73 @@
     #occ-dock[hidden], #occ-dock.is-obscured { display: none; }
     @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
       #occ-dock {
-        background: linear-gradient(155deg,rgba(255,255,255,.80),rgba(246,250,252,.57) 62%,rgba(235,244,248,.71));
-        -webkit-backdrop-filter: blur(18px) saturate(155%);
-        backdrop-filter: blur(18px) saturate(155%);
+        background: linear-gradient(155deg, rgba(255,255,255,.39), rgba(255,255,255,.22) 55%, rgba(255,255,255,.32));
+        -webkit-backdrop-filter: blur(10px) saturate(128%) contrast(.56) brightness(1.28);
+        backdrop-filter: blur(10px) saturate(128%) contrast(.56) brightness(1.28);
       }
     }
     #occ-dock::before {
       content: "";
       position: absolute;
       z-index: -1;
+      pointer-events: none;
       top: var(--rim);
       bottom: var(--rim);
       left: var(--rim);
       width: calc(50% - var(--rim));
       border-radius: inherit;
-      background-color: var(--selected);
-      background-image: linear-gradient(168deg,rgba(255,255,255,.13),transparent 59%,rgba(10,27,42,.14));
-      box-shadow: 0 3px 8px -1px rgba(var(--tint),.32), 0 1px 2px rgba(var(--tint),.25),
-                  inset 0 1px 1px rgba(255,255,255,.40), inset 0 -1px 2px rgba(10,32,48,.22);
-      transition: transform .28s cubic-bezier(.2,.79,.21,1), background-color .24s, box-shadow .24s;
+      background: var(--selected);
+      transition: transform .22s cubic-bezier(.22,.72,.26,1);
     }
-    #occ-dock[data-system="training"] { --selected: #087870; --tint: 6, 99, 95; }
     #occ-dock[data-system="training"]::before { transform: translateX(100%); }
     #occ-dock button {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      color: #35485a;
+      gap: 2px;
+      color: #25282c;
       min-width: 0;
       padding: 0 4px;
       white-space: nowrap;
       border: none;
       border-radius: inherit;
       background: transparent;
-      font: 650 15px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
-      letter-spacing: .045em;
+      font: 600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+      letter-spacing: .02em;
       cursor: pointer;
       touch-action: manipulation;
-      transition: color .16s, transform .15s, background-color .15s;
+      transition: color .16s, background-color .16s;
     }
-    #occ-dock button[aria-selected="true"] { color: white; text-shadow: 0 1px 2px #092c3d26; }
+    #occ-dock button[aria-selected="true"] { color: #080a0d; }
     #occ-dock svg {
-      width: 22px; height: 22px; flex: none;
-      stroke: currentColor; stroke-width: 1.8; fill: none;
+      width: 23px; height: 23px; flex: none;
+      stroke: currentColor; stroke-width: 1.85; fill: none;
       stroke-linecap: round; stroke-linejoin: round;
     }
-    #occ-dock button[aria-selected="true"] .occ-detail { stroke: #ffe3a1; }
-    #occ-dock button:focus-visible { outline: 3px solid #2669b7; outline-offset: 2px; }
-    #occ-dock button:active { transform: scale(.96); }
-    @media (hover:hover) {
-      #occ-dock button[aria-selected="false"]:hover { background: #ffffff85; color: #132c43; }
+    #occ-dock button[aria-selected="true"] svg { stroke-width: 2.1; }
+    #occ-dock button:focus-visible { outline: 2px solid #2669b7; outline-offset: 1px; }
+    @media (hover: hover) {
+      #occ-dock button[aria-selected="false"]:hover { background-color: rgba(16, 20, 26, .035); }
     }
     @media (min-width: 901px) {
       :root { --occ-dock-y: calc(20px + env(safe-area-inset-bottom, 0px)); --occ-dock-h: 64px; }
-      #occ-dock { width: 318px; }
-      #occ-dock button { font-size: 16px; }
+      #occ-dock { width: 276px; }
+      #occ-dock button { font-size: 14px; }
+      #occ-dock svg { width: 24px; height: 24px; }
     }
     @media (max-width: 355px), (max-height: 500px) {
       :root { --occ-dock-y: calc(8px + env(safe-area-inset-bottom, 0px)); --occ-dock-h: 56px; }
-      #occ-dock { --rim: 5px; width: min(276px, calc(100% - 24px)); }
-      #occ-dock button { font-size: 14px; gap: 7px; }
-      #occ-dock svg { width: 20px; height: 20px; }
+      #occ-dock { width: min(224px, calc(100% - 24px)); }
+      #occ-dock button { font-size: 12px; }
+      #occ-dock svg { width: 21px; height: 21px; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      #occ-dock {
+        background: #fafbfc;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       #occ-dock button, #occ-dock::before { transition: none; }
@@ -2060,16 +2062,14 @@
     }
     @media print { #occ-dock { display: none; } }
 
-    /* 星期標題依字高排版，每一週等高。切換列所需的空間留在兩份班表之間，隨內容捲動。 */
-    #personalCalendarView {
-      --calendar-overlap: 14px;
-      --calendar-gap: calc(var(--occ-dock-y) + var(--occ-dock-h) - var(--calendar-overlap));
+    /* 讓首頁的四到六週自動分配可用高度。字級較大時保留自然行高，仍可捲動。 */
+    #personalCalendarView .calendar-section:first-child {
+      min-height: min(calc(100dvh - 174px), 824px);
     }
-    #personalCalendarView .comparison-calendar-container { row-gap: var(--calendar-gap); }
     #myPersonalCalendarContainer .calendar-grid {
-      grid-template-rows: max-content;
+      grid-template-rows: auto;
       grid-auto-rows: 1fr;
-      min-height: clamp(0px, calc(100dvh - 199px - var(--calendar-gap)), 800px);
+      min-height: clamp(0px, calc(100dvh - 206px - var(--occ-dock-space)), 680px);
     }
     #myPersonalCalendarContainer .calendar-day { min-height: 54px; }
     @media (max-width: 389px) {
@@ -2085,10 +2085,9 @@
       #myPersonalCalendarContainer .shift-info { line-height: 1.19; margin-top: 3px; }
     }
     @media (max-height: 775px) {
-      #personalCalendarView { --calendar-overlap: 8px; }
       #myScheduleHeader { margin-bottom: 2px; }
       #myPersonalCalendarContainer .calendar-grid {
-        min-height: max(0px, calc(100dvh - 186px - var(--calendar-gap)));
+        min-height: max(0px, calc(100dvh - 193px - var(--occ-dock-space)));
         gap: 4px;
       }
       #myPersonalCalendarContainer .calendar-weekday { padding-block: 4px; }
@@ -2096,12 +2095,60 @@
       #myPersonalCalendarContainer .shift-info { line-height: 1.12; margin-top: 1px; }
     }
 
-    @media (max-height: 700px) {
-      #personalCalendarView { --calendar-overlap: 0px; }
+    /* 僅在訓練後端要求原工作站身分時出現。 */
+    #occ-training-login:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      padding: 22px 16px var(--occ-dock-space);
+      scroll-padding-bottom: var(--occ-dock-space);
+      overflow: auto;
+      background: #f7f8f3;
+      color: #253847;
     }
+    #occ-workstation-form {
+      box-sizing: border-box;
+      width: min(100%, 410px);
+      margin: auto;
+      padding: clamp(20px, 6vw, 32px);
+      background: white;
+      border: 1px solid #d9e1df;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px #1933440a;
+    }
+    #occ-workstation-form .occ-training-brand {
+      width: 42px; height: 42px; border-radius: 11px; color: white;
+      display: grid; place-items: center; background: #106965;
+    }
+    #occ-workstation-form svg {
+      width: 28px; height: 28px; fill: none; stroke: currentColor;
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    #occ-workstation-form h2 {font-size: 22px; margin: 14px 0 6px;}
+    #occ-workstation-form p {font-size: 15px; line-height: 1.6; margin: 0; color: #536876;}
+    #occ-workstation-form label {display: block; margin: 17px 0 6px; font-weight: 600; font-size: 15px;}
+    #occ-workstation-form input, #occ-workstation-form button {
+      display: block; box-sizing: border-box; width: 100%; min-height: 46px; border-radius: 9px;
+      font: inherit; font-size: 16px; padding: 10px 12px; color: #253847;
+      border: 1px solid #b6c9c5; background: white;
+    }
+    #occ-workstation-form button {
+      color: white; font-weight: 600; border: none;
+      background: #087b74; cursor: pointer; margin-top: 20px;
+    }
+    #occ-workstation-form input:focus-visible, #occ-workstation-form button:focus-visible {
+      outline: 3px solid #14867f55; outline-offset: 2px;
+    }
+    #occ-workstation-form button:disabled { opacity: .65; }
+    #occ-workstation-form #occ-ws-error:not(:empty) { color: #ad3d39; margin-top: 12px; }
+    @media (max-height: 759px) {
+      #content-wrapper > main { margin-bottom: calc(var(--occ-dock-space) - 8px); padding-bottom: 10px; }
+    }
+
     /* 同一天同時有值班和 OJT 時，為原有標籤留出一行。 */
-    #personalCalendarView:has(#myPersonalCalendarContainer .with-ojt) { --calendar-overlap: -5px; }
     #myPersonalCalendarContainer .calendar-day.with-ojt { padding-bottom: 22px; }
+    #myPersonalCalendarContainer .calendar-grid:has(.with-ojt) { grid-auto-rows: minmax(74px,auto); }
   </style>
 </head>
 
@@ -2144,6 +2191,21 @@
     <div id="occ-training-status" role="status" hidden>
       <span id="occ-training-message"></span>
       <button type="button" id="occ-training-retry" hidden>重新載入訓練管理</button>
+    </div>
+    <div id="occ-training-login" hidden>
+      <form id="occ-workstation-form">
+        <div class="occ-training-brand">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 12 4l10 5-10 5zM6 11v5q6 5 12 0v-5M22 9v7"/></svg>
+        </div>
+        <h2>登入訓練管理</h2>
+        <p>請使用 OCC 工作站帳號登入。這次開啟 App 期間，切換系統不必再登入。</p>
+        <label for="occ-ws-email">工作站電子郵件</label>
+        <input id="occ-ws-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="occ-ws-password">工作站密碼</label>
+        <input id="occ-ws-password" type="password" autocomplete="current-password" required>
+        <p id="occ-ws-error" role="alert"></p>
+        <button type="submit">登入訓練管理</button>
+      </form>
     </div>
   </section>
 
@@ -2708,6 +2770,71 @@
       const shiftOverlays = ['overlay','logout-confirm','noteModal','confirmModal','listingsSection']
         .map(id => document.getElementById(id));
 
+      // 訓練後端若只接受工作站專案，使用具名 Firebase App，班表登入不受影響。
+      // 不轉送班表密碼，工作站憑證僅留在這次開啟的頁面，不寫入本機儲存空間。
+      const login = document.getElementById('occ-training-login');
+      const form = document.getElementById('occ-workstation-form');
+      const email = document.getElementById('occ-ws-email');
+      const password = document.getElementById('occ-ws-password');
+      const feedback = document.getElementById('occ-ws-error');
+      const submit = form.querySelector('button');
+      let workAuth = null, workMode = false;
+      function showWorkLogin(reason) {
+        clearTimeout(timer);
+        setStatus('');
+        if (!workMode) email.value = auth.currentUser?.email || '';
+        workMode = true;
+        login.hidden = false;
+        frame.inert = true;
+        password.value = '';
+        feedback.textContent = reason || '';
+        login.scrollTop = 0;
+      }
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!uid || submit.disabled || !workMode) return;
+        const owner = uid;
+        submit.disabled = true;
+        submit.textContent = '正在確認身分…';
+        feedback.textContent = '';
+        try {
+          if (!workAuth) {
+            const secondary = firebase.initializeApp({
+              "apiKey": "AIzaSyCdoy7wQuUAINUMya2PQSkOtdBpfJRp4zQ",
+              "authDomain": "tpe-airport.firebaseapp.com",
+              "projectId": "tpe-airport",
+              "appId": "1:548219794000:web:7f0b854ec3db95e240d755"
+            }, 'occ-training-workstation');
+            workAuth = secondary.auth();
+            workAuth.onIdTokenChanged(user => {
+              if (user && workMode && login.hidden && uid) sendToken();
+            });
+          }
+          const pass = password.value;
+          password.value = '';
+          await workAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+          if (owner !== uid) return;
+          await workAuth.signInWithEmailAndPassword(email.value.trim(), pass);
+          if (owner !== uid) { await workAuth.signOut(); return; }
+          login.hidden = true;
+          setStatus('正在同步訓練管理資料…');
+          await sendToken();
+        } catch (error) {
+          const errors = {
+            'auth/too-many-requests':'嘗試次數過多，請稍後再試。',
+            'auth/network-request-failed':'無法連線，請檢查網路後再試。',
+            'auth/user-disabled':'此工作站帳號已停用，請洽管理人員。',
+            'auth/invalid-email':'請確認電子郵件格式。',
+            'auth/unauthorized-domain':'請聯繫管理人員確認工作站的登入網域設定。'
+          };
+          feedback.textContent = errors[error.code] || '登入失敗，請確認 OCC 工作站的電子郵件與密碼。';
+        } finally {
+          password.value = '';
+          submit.disabled = false;
+          submit.textContent = '登入訓練管理';
+        }
+      });
+
       // 彈出選單、行程備註、日期明細和軟鍵盤都要優先操作。
       function updateDock() {
         const viewport = window.visualViewport;
@@ -2733,7 +2860,7 @@
         status.classList.toggle('is-loading', Boolean(text && !failed));
         message.textContent = text;
         retry.hidden = !failed;
-        if (frame) frame.inert = Boolean(text);
+        if (frame) frame.inert = Boolean(text) || !login.hidden;
       }
       function post(data) {
         if (frame && child && frame.contentDocument === child) {
@@ -2745,6 +2872,8 @@
         trainingObserver.disconnect();
         post({type: 'occ-training:logout'});
         frame?.remove();
+        login.hidden = true;
+        form.reset();
         frame = null;
         child = null;
         sending = null;
@@ -2766,7 +2895,7 @@
             setStatus('找不到訓練管理頁面，請確認兩個系統的 HTML 已部署在同一層資料夾。', true);
           }
         });
-        frame.src = './occ-training.html?v=20261215-float-ojt';
+        frame.src = './occ-training.html?v=20261215-shift1';
         setStatus('正在開啟訓練管理…');
         panel.appendChild(frame);
         timer = setTimeout(() => {
@@ -2778,14 +2907,13 @@
       // 沿用訓練管理的身分驗證介面。憑證只傳給提出要求的同來源子頁。
       async function sendToken(refresh = false) {
         const owner = uid;
-        const user = auth.currentUser;
+        const user = workMode ? workAuth?.currentUser : auth.currentUser;
         const target = child;
-        if (!target || !owner || !user || auth.currentUser?.uid !== owner || sending === target) return;
+        if (!target || !owner || !login.hidden || !user || auth.currentUser?.uid !== owner || sending === target) return;
         sending = target;
         try {
-          if (refresh && user.reload) await user.reload();
           const idToken = await user.getIdToken(refresh);
-          if (child !== target || owner !== uid || auth.currentUser?.uid !== owner) return;
+          if (child !== target || owner !== uid || auth.currentUser?.uid !== owner || !login.hidden) return;
           post({type: 'occ-training:auth', idToken});
           clearTimeout(timer);
           setStatus('');
@@ -2800,6 +2928,14 @@
       }
       window.addEventListener('message', event => {
         if (!frame || !uid || event.source !== frame.contentWindow || event.origin !== origin) return;
+        if (event.data?.type === 'occ-training:workstation-required' && child && child === frame.contentDocument) {
+          const again = workMode;
+          showWorkLogin(again ? (event.data.unmapped
+            ? '學員名單尚未對應這個工作站帳號，請洽訓練組確認電子郵件。'
+            : '訓練系統無法驗證這個工作站帳號，請洽管理人員。') : '');
+          if (again && workAuth?.currentUser) workAuth.signOut().catch(() => {});
+          return;
+        }
         if (event.data?.type !== 'occ-training:request-token') return;
         const doc = frame.contentDocument;
         if (!doc?.getElementById('bootScreen') || !doc.getElementById('dayDialog')) return;
@@ -2811,7 +2947,7 @@
           doc.documentElement.classList.add('occ-shift-embed');
           syncInsets();
         }
-        setStatus('正在確認班表登入身分…');
+        setStatus(workMode ? '正在確認工作站登入身分…' : '正在確認班表登入身分…');
         clearTimeout(timer);
         timer = setTimeout(() => setStatus('登入驗證逾時，請稍後再試。', true), 25000);
         post({ type: 'occ-training:visibility', active: trainingActive() });
@@ -2832,6 +2968,7 @@
           tab.setAttribute('aria-selected', String(selected));
           tab.tabIndex = selected ? 0 : -1;
         });
+        if (!training) password.value = '';
         document.body.classList.toggle('occ-in-training', training);
         appWrapper.toggleAttribute('inert', training);
         appWrapper.setAttribute('aria-hidden', String(training));
@@ -2861,6 +2998,7 @@
           dock.hidden = true;
           removeTraining();
           shiftOverlays.forEach(el => el.style.display = 'none');
+          if (workAuth) workAuth.signOut().catch(() => {});
           appWrapper.style.display = 'none';
           location.reload();
           return;
