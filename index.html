@@ -1892,8 +1892,8 @@
 
     /* OCC 系統切換。兩套介面維持各自的捲動容器。 */
     :root {
-      --occ-dock-y: calc(14px + env(safe-area-inset-bottom, 0px));
-      --occ-dock-h: 60px;
+      --occ-dock-y: calc(12px + env(safe-area-inset-bottom, 0px));
+      --occ-dock-h: 44px;
       --occ-dock-space: calc(var(--occ-dock-y) + var(--occ-dock-h) + 16px);
     }
     #app-wrapper, #content-wrapper, #login-container { height: 100dvh; }
@@ -1901,8 +1901,10 @@
       visibility: hidden;
       pointer-events: none;
     }
+    /* 捲動區延伸到畫面底端。僅在內容末尾留白，讓最後一項能捲到選單上方。 */
     #content-wrapper > main {
       min-height: 0;
+      margin-bottom: 0;
       padding-bottom: var(--occ-dock-space);
       scroll-padding-bottom: var(--occ-dock-space);
     }
@@ -1956,10 +1958,9 @@
       cursor: pointer;
     }
 
-    /* 底部系統切換。圖示與文字共用墨色，淡灰底滑到目前分頁。 */
+    /* 玻璃選單僅覆蓋膠囊範圍。按鈕保留整個高度的點按區。 */
     #occ-dock {
       --rim: 4px;
-      --selected: rgba(16, 20, 26, .078);
       position: fixed;
       left: 50%;
       bottom: var(--occ-dock-y);
@@ -1969,15 +1970,16 @@
       box-sizing: border-box;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      width: min(248px, calc(100% - 32px));
+      width: min(184px, calc(100% - 24px));
       height: var(--occ-dock-h);
-      padding: var(--rim);
-      border: 1px solid rgba(255, 255, 255, .80);
-      border-bottom-color: rgba(255, 255, 255, .44);
+      padding-inline: var(--rim);
       border-radius: 999px;
-      background: rgba(251, 252, 253, .90);
-      box-shadow: 0 5px 18px rgba(26, 36, 48, .09), 0 1px 4px rgba(26, 36, 48, .045),
-                  inset 0 1px 1px rgba(255, 255, 255, .52), inset 0 -1px 2px rgba(38, 54, 66, .045);
+      background: rgba(247, 249, 250, .56);
+      box-shadow: 0 4px 13px rgba(18, 34, 48, .10), 0 1px 3px rgba(18, 34, 48, .055),
+                  inset 0 1px 0 rgba(255, 255, 255, .85),
+                  inset 1px 0 1px rgba(255, 255, 255, .52),
+                  inset -1px -1px 1px rgba(255, 255, 255, .34),
+                  inset 0 -1px 2px rgba(25, 44, 57, .09);
       -webkit-tap-highlight-color: transparent;
       -webkit-user-select: none;
       user-select: none;
@@ -1985,9 +1987,9 @@
     #occ-dock[hidden], #occ-dock.is-obscured { display: none; }
     @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
       #occ-dock {
-        background: linear-gradient(155deg, rgba(255,255,255,.39), rgba(255,255,255,.22) 55%, rgba(255,255,255,.32));
-        -webkit-backdrop-filter: blur(10px) saturate(128%) contrast(.56) brightness(1.28);
-        backdrop-filter: blur(10px) saturate(128%) contrast(.56) brightness(1.28);
+        background: linear-gradient(155deg, rgba(255,255,255,.15), rgba(255,255,255,.035) 52%, rgba(255,255,255,.09));
+        -webkit-backdrop-filter: blur(7px) saturate(128%);
+        backdrop-filter: blur(7px) saturate(128%);
       }
     }
     #occ-dock::before {
@@ -2000,55 +2002,46 @@
       left: var(--rim);
       width: calc(50% - var(--rim));
       border-radius: inherit;
-      background: var(--selected);
+      background: rgba(17, 28, 39, .075);
       transition: transform .22s cubic-bezier(.22,.72,.26,1);
     }
     #occ-dock[data-system="training"]::before { transform: translateX(100%); }
     #occ-dock button {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: #25282c;
-      min-width: 0;
-      padding: 0 4px;
-      white-space: nowrap;
+      display: grid;
+      place-items: center;
+      appearance: none;
+      color: #292e33;
+      padding: 0;
       border: none;
       border-radius: inherit;
       background: transparent;
-      font: 600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
-      letter-spacing: .02em;
       cursor: pointer;
       touch-action: manipulation;
-      transition: color .16s, background-color .16s;
+      transition: color .16s;
     }
-    #occ-dock button[aria-selected="true"] { color: #080a0d; }
+    #occ-dock button[aria-selected="true"] { color: #080b0e; }
     #occ-dock svg {
-      width: 23px; height: 23px; flex: none;
+      width: 23px; height: 23px;
       stroke: currentColor; stroke-width: 1.85; fill: none;
       stroke-linecap: round; stroke-linejoin: round;
+      filter: drop-shadow(0 0 1px rgba(255, 255, 255, .86));
     }
     #occ-dock button[aria-selected="true"] svg { stroke-width: 2.1; }
-    #occ-dock button:focus-visible { outline: 2px solid #2669b7; outline-offset: 1px; }
+    #occ-dock button:focus-visible { outline: 2px solid #2669b7; outline-offset: -2px; }
     @media (hover: hover) {
-      #occ-dock button[aria-selected="false"]:hover { background-color: rgba(16, 20, 26, .035); }
+      #occ-dock button:hover { color: #05070a; }
     }
     @media (min-width: 901px) {
-      :root { --occ-dock-y: calc(20px + env(safe-area-inset-bottom, 0px)); --occ-dock-h: 64px; }
-      #occ-dock { width: 276px; }
-      #occ-dock button { font-size: 14px; }
-      #occ-dock svg { width: 24px; height: 24px; }
+      :root { --occ-dock-y: calc(18px + env(safe-area-inset-bottom, 0px)); }
+      #occ-dock { width: 200px; }
     }
-    @media (max-width: 355px), (max-height: 500px) {
-      :root { --occ-dock-y: calc(8px + env(safe-area-inset-bottom, 0px)); --occ-dock-h: 56px; }
-      #occ-dock { width: min(224px, calc(100% - 24px)); }
-      #occ-dock button { font-size: 12px; }
-      #occ-dock svg { width: 21px; height: 21px; }
+    @media (max-width: 355px), (max-height: 660px) {
+      :root { --occ-dock-y: calc(8px + env(safe-area-inset-bottom, 0px)); }
+      #occ-dock { width: min(164px, calc(100% - 24px)); }
     }
     @media (prefers-reduced-transparency: reduce) {
       #occ-dock {
-        background: #fafbfc;
+        background: #f5f7f8;
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
       }
@@ -2062,16 +2055,118 @@
     }
     @media print { #occ-dock { display: none; } }
 
-    /* 讓首頁的四到六週自動分配可用高度。字級較大時保留自然行高，仍可捲動。 */
-    #personalCalendarView .calendar-section:first-child {
-      min-height: min(calc(100dvh - 174px), 824px);
+    /* 個人班表從星期列開始排滿一頁。對照班表在相同高度內保留同仁選單。 */
+    #personalCalendarView {
+      --month-room: calc(100dvh - 134px - var(--occ-dock-space));
+      --week-gap: 5px;
     }
-    #myPersonalCalendarContainer .calendar-grid {
+    #personalCalendarView .comparison-calendar-container {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--occ-dock-space);
+    }
+    #myScheduleHeader { scroll-snap-align: start; scroll-margin-top: 10px; }
+    #personalCalendarView .calendar-section,
+    #myPersonalCalendarContainer, #colleagueCalendarContainer {
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #personalCalendarView .calendar-section {
+      grid-template-rows: auto 1fr;
+    }
+    /* 星期列頂端留 4px，底部使用選單上方 16px 留白中的 8px。 */
+    #myPersonalCalendarContainer {
+      scroll-margin: 4px 0 -8px;
+      scroll-snap-align: start;
+    }
+    #myPersonalCalendarContainer:not(:empty) { min-height: calc(var(--month-room) + 4px); }
+    #personalCalendarView .calendar-section:last-child {
+      min-height: calc(var(--month-room) - 6px);
+      scroll-margin-top: 6px;
+      scroll-snap-align: start;
+    }
+    #personalCalendarView .controls {
+      gap: 8px;
+      flex-wrap: nowrap;
+      margin-bottom: 6px;
+    }
+    #personalCalendarView .controls label { white-space: nowrap; }
+    #personSelector {
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 65%;
+      height: 36px;
+      font-size: 16px;
+      padding: 4px 8px;
+      background-color: white;
+      color: var(--starlux-header);
+    }
+    #personalCalendarView .calendar-grid {
       grid-template-rows: auto;
       grid-auto-rows: 1fr;
-      min-height: clamp(0px, calc(100dvh - 206px - var(--occ-dock-space)), 680px);
+      gap: var(--week-gap);
     }
-    #myPersonalCalendarContainer .calendar-day { min-height: 54px; }
+    #personalCalendarView .calendar-weekday {
+      line-height: 1.25;
+      padding: 4px 0;
+    }
+    #personalCalendarView .calendar-day {
+      box-sizing: border-box;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 3px clamp(2px, 3.5vw - 10px, 5px);
+    }
+    #personalCalendarView .day-number { line-height: 1.08; }
+    #personalCalendarView .shift-info {
+      margin-top: 2px;
+      line-height: 1.14;
+      max-width: 100%;
+    }
+    #personalCalendarView .day-shift .shift-info { color: #765627; }
+    #personalCalendarView .night-shift .shift-info { color: #31576a; }
+    #personalCalendarView .day-off .shift-info { color: #b6bec3; }
+    #personalCalendarView .ojt-shift .shift-info { color: #714486; opacity: 1; }
+    #personalCalendarView .with-ojt::before {
+      color: #714486;
+      line-height: 1.1;
+      padding: 2px 4px;
+      border-radius: 0 0 7px 7px;
+    }
+    /* 使用捲動區實際高度。100cqh 已扣除頁首及浮動選單留白，補回 main 的上內距。 */
+    @supports (height: 1cqh) and selector(:has(*)) {
+      #content-wrapper > main:has(> #home.active > #personalCalendarView.active) {
+        container-type: size;
+      }
+      @media (pointer: coarse) {
+        #content-wrapper > main:has(> #home.active > #personalCalendarView.active) {
+          scroll-snap-type: y proximity;
+        }
+      }
+      #home.active > #personalCalendarView.active { --month-room: calc(100cqh + 10px); }
+      #personalCalendarView .calendar-day { container: occ-day / size; }
+      #personalCalendarView .day-number { font-size: clamp(11px, min(22cqh, 39cqw), 15px); }
+      #personalCalendarView .shift-info {
+        font-size: clamp(10.5px, min(32cqw, 20.5cqh), 13px);
+        margin-top: clamp(0px, 10cqh - 5px, 5px);
+      }
+      @container occ-day (max-height: 54px) {
+        #personalCalendarView .day-number { line-height: 1; }
+        #personalCalendarView .shift-info { line-height: 1.04; margin-top: 0; }
+      }
+      /* 短格的 OJT 改到日期旁，保留三行班別文字。 */
+      @container occ-day (max-height: 79px) {
+        #personalCalendarView .with-ojt::before {
+          inset: 3px 2px auto auto;
+          width: auto;
+          padding: 1px;
+          font-size: clamp(8px, 21cqw, 10px);
+          border-radius: 3px;
+          box-shadow: none;
+        }
+      }
+    }
     @media (max-width: 389px) {
       #sidebar-toggle { left: 6px; width: 39px; font-size: 28px; }
       .bell-wrapper { right: 7px; }
@@ -2080,19 +2175,17 @@
       .month-selector button { width: 36px; height: 36px; font-size: 21px; }
       nav.view-selector button { padding-inline: 4px; }
     }
-    @media (max-height: 875px), (max-width: 369px) {
-      #myPersonalCalendarContainer .calendar-day { padding: 4px 3px; line-height: 1.18; }
-      #myPersonalCalendarContainer .shift-info { line-height: 1.19; margin-top: 3px; }
-    }
-    @media (max-height: 775px) {
+    @media (max-height: 775px), (max-width: 389px) {
       #myScheduleHeader { margin-bottom: 2px; }
-      #myPersonalCalendarContainer .calendar-grid {
-        min-height: max(0px, calc(100dvh - 193px - var(--occ-dock-space)));
-        gap: 4px;
-      }
-      #myPersonalCalendarContainer .calendar-weekday { padding-block: 4px; }
-      #myPersonalCalendarContainer .calendar-day { padding-block: 3px; line-height: 1.13; }
-      #myPersonalCalendarContainer .shift-info { line-height: 1.12; margin-top: 1px; }
+      #personalCalendarView { --week-gap: 4px; }
+      #personalCalendarView .calendar-weekday { padding-block: 3px; }
+    }
+    @media (max-height: 660px) {
+      #personalCalendarView { --week-gap: 3px; }
+      #personalCalendarView .calendar-day { padding-block: 1px; }
+      #personalCalendarView .calendar-weekday { font-size: 14px; padding-block: 1px; }
+      #personalCalendarView .controls { margin-bottom: 2px; }
+      #personSelector { height: 32px; padding-block: 1px; }
     }
 
     /* 僅在訓練後端要求原工作站身分時出現。 */
@@ -2142,13 +2235,7 @@
     }
     #occ-workstation-form button:disabled { opacity: .65; }
     #occ-workstation-form #occ-ws-error:not(:empty) { color: #ad3d39; margin-top: 12px; }
-    @media (max-height: 759px) {
-      #content-wrapper > main { margin-bottom: calc(var(--occ-dock-space) - 8px); padding-bottom: 10px; }
-    }
 
-    /* 同一天同時有值班和 OJT 時，為原有標籤留出一行。 */
-    #myPersonalCalendarContainer .calendar-day.with-ojt { padding-bottom: 22px; }
-    #myPersonalCalendarContainer .calendar-grid:has(.with-ojt) { grid-auto-rows: minmax(74px,auto); }
   </style>
 </head>
 
@@ -2170,21 +2257,19 @@
   </div>
 
   <nav id="occ-dock" role="tablist" aria-label="系統切換" data-system="shift" hidden>
-    <button id="occ-shift-tab" type="button" role="tab" aria-controls="app-wrapper" aria-selected="true" data-system="shift">
+    <button id="occ-shift-tab" type="button" role="tab" aria-label="OCC 班表" aria-controls="app-wrapper" aria-selected="true" data-system="shift">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="4.7" width="18" height="16.5" rx="3.2"/>
         <path d="M7.5 2.6v4.1m9-4.1v4.1M3.4 10h17.2"/>
         <path class="occ-detail" d="m8.8 15.5 2.2 2.1 4.4-4.5"/>
       </svg>
-      <span>OCC 班表</span>
     </button>
-    <button id="occ-training-tab" type="button" role="tab" aria-controls="occ-training-panel" aria-selected="false" data-system="training" tabindex="-1">
+    <button id="occ-training-tab" type="button" role="tab" aria-label="訓練管理" aria-controls="occ-training-panel" aria-selected="false" data-system="training" tabindex="-1">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M1.7 9 12 4l10.3 5L12 14 1.7 9Z"/>
         <path d="M5.4 11v5.2c3.7 3.3 9.5 3.3 13.2 0V11"/>
         <path class="occ-detail" d="M22.2 9.3v6.5m0 0-.9 1.9h1.8z"/>
       </svg>
-      <span>訓練管理</span>
     </button>
   </nav>
   <section id="occ-training-panel" role="tabpanel" aria-labelledby="occ-training-tab" aria-hidden="true" inert>
@@ -3811,7 +3896,19 @@
       DOMElements.shiftZoneViewSelector.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') switchView(e.target.dataset.view, DOMElements.shiftZoneViewSelector); });
       DOMElements.prevMonthBtn.addEventListener('click', () => { state.currentDate.setMonth(state.currentDate.getMonth() - 1); fetchData(); });
       DOMElements.nextMonthBtn.addEventListener('click', () => { state.currentDate.setMonth(state.currentDate.getMonth() + 1); fetchData(); });
-      DOMElements.personSelector.addEventListener('change', e => { state.selectedPerson = e.target.value; const fileKey = `${state.currentDate.getFullYear()}-${state.currentDate.getMonth() + 1}`; if (state.cachedData[fileKey]) { renderPersonalCalendar(state.cachedData[fileKey].schedule, state.selectedPerson, DOMElements.colleagueCalendarContainer); } });
+      DOMElements.personSelector.addEventListener('change', e => {
+        state.selectedPerson = e.target.value;
+        const fileKey = `${state.currentDate.getFullYear()}-${state.currentDate.getMonth() + 1}`;
+        if (state.cachedData[fileKey]) {
+          renderPersonalCalendar(state.cachedData[fileKey].schedule, state.selectedPerson, DOMElements.colleagueCalendarContainer);
+          if (state.selectedPerson) {
+            DOMElements.colleagueCalendarContainer.closest('.calendar-section').scrollIntoView({
+              block: 'start',
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+            });
+          }
+        }
+      });
       DOMElements.highlighter1.addEventListener('change', e => { state.highlightPerson1 = e.target.value; const fileKey = `${state.currentDate.getFullYear()}-${state.currentDate.getMonth() + 1}`; if (state.cachedData[fileKey]) renderFullTable(state.cachedData[fileKey].schedule); });
       DOMElements.highlighter2.addEventListener('change', e => { state.highlightPerson2 = e.target.value; const fileKey = `${state.currentDate.getFullYear()}-${state.currentDate.getMonth() + 1}`; if (state.cachedData[fileKey]) renderFullTable(state.cachedData[fileKey].schedule); });
 
